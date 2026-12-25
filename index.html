@@ -1,0 +1,2631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transferencia Express</title>
+    <style>
+        :root { 
+            --bg: #000; 
+            --card: #1e1e1e; 
+            --primary: #00e676; 
+            --text: #e0e0e0; 
+            --input-bg: #2c2c2c; 
+            --danger: #cf6679; 
+            --warning: #ffb300; 
+        }
+        
+        * { box-sizing: border-box; font-family: sans-serif; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background-color: var(--bg); 
+            color: var(--text); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            padding: 15px;
+            background: radial-gradient(circle at 50% 50%, #1a2a1a 0%, #000 100%);
+            flex-direction: column;
+        }
+
+        .btn-instalar {
+            display: none;
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 15px;
+            padding: 14px;
+            background: linear-gradient(180deg, #00e676 0%, #00c853 50%, #009624 100%);
+            color: #000;
+            border: 1px solid #fff;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0, 230, 118, 0.6), inset 0 1px 2px rgba(255,255,255,0.5);
+            animation: pulso 2s infinite;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn-instalar:active { transform: scale(0.97); }
+        
+        @keyframes pulso {
+            0% { box-shadow: 0 0 20px rgba(0, 230, 118, 0.6); }
+            50% { box-shadow: 0 0 35px rgba(0, 230, 118, 0.9); }
+            100% { box-shadow: 0 0 20px rgba(0, 230, 118, 0.6); }
+        }
+
+        .card { 
+            background:
+                linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 40%, rgba(255,255,255,0.1) 70%, transparent 100%),
+                repeating-linear-gradient(0deg, transparent 0, transparent 5px, rgba(0,0,0,0.5) 5px, rgba(0,0,0,0.5) 6px),
+                repeating-linear-gradient(90deg, transparent 0, transparent 5px, rgba(0,0,0,0.5) 5px, rgba(0,0,0,0.5) 6px),
+                linear-gradient(180deg, #2e7d32 0%, #1b5e20 50%, #0a3010 100%);
+            padding: 20px; 
+            border-radius: 18px; 
+            width: 100%; 
+            max-width: 400px; 
+            border: 2px solid #66bb6a; 
+            box-shadow:
+                0 0 30px rgba(76, 175, 80, 0.3),
+                0 0 60px rgba(76, 175, 80, 0.1),
+                inset 0 0 20px rgba(255,255,255,0.1),
+                inset 0 2px 4px rgba(255,255,255,0.4),
+                0 10px 40px rgba(0,0,0,1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg,
+                transparent 0deg,
+                rgba(255,255,255,0.1) 20deg,
+                transparent 60deg,
+                transparent 180deg,
+                rgba(255,255,255,0.05) 200deg,
+                transparent 240deg);
+            animation: girar 8s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes girar {
+            0%   { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .card > * { position: relative; z-index: 1; }
+
+        h2 { 
+            text-align: center; 
+            font-size: 20px; 
+            margin-bottom: 15px; 
+            color: #fff; 
+            text-shadow: 0 0 10px rgba(0, 230, 118, 0.5);
+        }
+
+        .pro-header-badge {
+            display: inline-block;
+            background: linear-gradient(180deg, #ffd700, #ffb300);
+            color: #000;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 6px;
+            vertical-align: middle;
+            text-shadow: none;
+            letter-spacing: 0.5px;
+            box-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
+        }
+
+        label { display: block; font-size: 14px; margin-bottom: 6px; color: #a5d6a7; font-weight: 600; }
+        
+        .btn-contacto { 
+            width: 100%; 
+            padding: 10px 10px 10px 16px; 
+            background: linear-gradient(180deg, #333 0%, #1a1a1a 100%); 
+            border: 1px dashed var(--primary); 
+            border-radius: 8px; 
+            color: var(--primary); 
+            font-weight: bold; 
+            font-size: 16px; 
+            margin-bottom: 15px; 
+            cursor: pointer; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+        .btn-contacto:active { background: #444; transform: scale(0.98); }
+        
+        .icon-box { 
+            width: 40px; height: 40px; 
+            background: var(--primary); 
+            border-radius: 8px; 
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 0 10px rgba(0,230,118,0.5);
+        }
+        .icon-box svg { width: 24px; height: 24px; fill: #000; }
+
+        input[type="tel"], input[type="number"], input[type="password"], input[type="text"] {
+            width: 100%; 
+            padding: 14px; 
+            background:
+                repeating-linear-gradient(0deg, transparent 0, transparent 3px, rgba(0,0,0,0.6) 3px, rgba(0,0,0,0.6) 4px),
+                repeating-linear-gradient(90deg, transparent 0, transparent 3px, rgba(0,0,0,0.6) 3px, rgba(0,0,0,0.6) 4px),
+                linear-gradient(180deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a0a 100%);
+            border: 1px solid #4caf50; 
+            border-radius: 8px; 
+            color: #fff; 
+            font-size: 16px; 
+            outline: none;
+            box-shadow: inset 0 0 15px rgba(0,0,0,1);
+            text-shadow: 0 0 5px rgba(76, 175, 80, 0.5);
+            font-family: monospace;
+        }
+        input:focus { border-color: var(--primary); box-shadow: inset 0 0 15px rgba(0,0,0,1), 0 0 10px rgba(0,230,118,0.4); }
+        
+        .quick-amounts { display: flex; gap: 8px; margin-bottom: 15px; margin-top: 10px;}
+        
+        .quick-amounts button { 
+            flex: 1; 
+            padding: 10px; 
+            background:
+                linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 40%, rgba(255,255,255,0.15) 60%, transparent 100%),
+                repeating-linear-gradient(0deg, transparent 0, transparent 3px, rgba(0,0,0,0.3) 3px, rgba(0,0,0,0.3) 4px),
+                repeating-linear-gradient(90deg, transparent 0, transparent 3px, rgba(0,0,0,0.3) 3px, rgba(0,0,0,0.3) 4px),
+                linear-gradient(180deg, #8a8a8a 0%, #3a3a3a 50%, #5a5a5a 100%);
+            border: 1px solid rgba(255,255,255,0.5); 
+            border-radius: 8px; 
+            color: #fff; 
+            font-weight: bold; 
+            font-size: 14px; 
+            cursor: pointer;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.6), 0 2px 4px rgba(0,0,0,0.8);
+            transition: transform 0.05s;
+        }
+        .quick-amounts button:active { transform: scale(0.95); }
+        
+        .btn-transfer { 
+            width: 100%; 
+            padding: 16px; 
+            background:
+                linear-gradient(135deg, rgba(255,255,255,0.4) 0%, transparent 40%, rgba(255,255,255,0.2) 60%, transparent 100%),
+                repeating-linear-gradient(0deg, transparent 0, transparent 3px, rgba(0,0,0,0.25) 3px, rgba(0,0,0,0.25) 4px),
+                repeating-linear-gradient(90deg, transparent 0, transparent 3px, rgba(0,0,0,0.25) 3px, rgba(0,0,0,0.25) 4px),
+                linear-gradient(180deg, #66bb6a 0%, #388e3c 50%, #1b5e20 100%);
+            color: #fff; 
+            border: 1px solid rgba(255,255,255,0.5); 
+            border-radius: 10px; 
+            font-size: 18px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            margin-top: 10px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            gap: 10px;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.6), 0 4px 10px rgba(0,0,0,0.8);
+            transition: transform 0.05s;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+        }
+        .btn-transfer:active { transform: scale(0.97); }
+        .btn-transfer:disabled { background: #555; color: #888; cursor: not-allowed; box-shadow: none; text-shadow: none; }
+        
+        .separator { height: 1px; background: rgba(255,255,255,0.2); margin: 15px 0; }
+
+        /* ===== PENDIENTES ===== */
+        .pending-alert {
+            display: none;
+            margin-bottom: 15px;
+        }
+
+        .pending-item {
+            position: relative;
+            background: linear-gradient(180deg, #3e2723 0%, #1a0f0c 100%);
+            border: 1px solid var(--warning);
+            color: #ffcc80;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            box-shadow: 0 0 15px rgba(255, 179, 0, 0.2);
+        }
+        .pending-item:last-child { margin-bottom: 0; }
+
+        .pending-item-header {
+            font-weight: bold;
+            margin-bottom: 8px;
+            padding-right: 38px;
+            color: #ffcc80;
+            line-height: 1.3;
+        }
+
+        .pending-item-info {
+            color: #ffcc80;
+            word-break: break-word;
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+
+        .pending-item-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .pending-item-actions .btn-pending-retry {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.4);
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            background: linear-gradient(180deg, #ffd070 0%, #ff9500 50%, #d07000 100%);
+            color: #000;
+            text-shadow: 0 1px 1px rgba(255,255,255,0.5);
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.5), 0 2px 4px rgba(0,0,0,0.6);
+        }
+        .pending-item-actions .btn-pending-retry:active { transform: scale(0.97); }
+
+        .btn-pending-discard {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            margin: 0;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #0d1b2a;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        #pendingList {
+            max-height: 260px;
+            overflow-y: auto;
+        }
+
+        #toast { visibility: hidden; min-width: 250px; background-color: #333; color: #fff; text-align: center; border-radius: 8px; padding: 16px; position: fixed; z-index: 9999; bottom: 30px; left: 50%; transform: translateX(-50%); font-size: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); opacity: 0; transition: opacity 0.3s, bottom 0.3s; }
+        #toast.show { visibility: visible; opacity: 1; bottom: 50px; }
+
+        input[type="checkbox"] {
+            accent-color: var(--primary);
+            transform: scale(1.2);
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            padding: 15px;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+        .modal-overlay.activo { display: flex; }
+
+        .modal-confirmar {
+            background:
+                linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%, rgba(255,255,255,0.1) 100%),
+                repeating-linear-gradient(0deg, transparent 0, transparent 4px, rgba(0,0,0,0.4) 4px, rgba(0,0,0,0.4) 5px),
+                linear-gradient(180deg, #2e7d32 0%, #1b5e20 50%, #0a3010 100%);
+            border-radius: 14px;
+            padding: 16px;
+            width: 100%;
+            max-width: 340px;
+            border: 2px solid #66bb6a;
+            box-shadow:
+                0 0 40px rgba(76, 175, 80, 0.4),
+                inset 0 2px 4px rgba(255,255,255,0.3),
+                0 20px 60px rgba(0,0,0,1);
+            box-sizing: border-box;
+            animation: popIn 0.2s ease-out;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.92); opacity: 0; }
+            to   { transform: scale(1); opacity: 1; }
+        }
+
+        .confirmar-titulo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+            font-size: 1.05rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 10px rgba(0, 230, 118, 0.8);
+        }
+
+        .confirmar-mensaje {
+            color: #ddd;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            padding: 10px 12px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(0, 230, 118, 0.4);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            text-shadow: 0 0 3px rgba(255,255,255,0.3);
+        }
+
+        .confirmar-input {
+            width: 100%;
+            background: #0a0a0a;
+            border: 1px solid #4caf50;
+            border-radius: 8px;
+            color: white;
+            padding: 10px;
+            font-size: 14px;
+            font-family: monospace;
+            outline: none;
+            box-sizing: border-box;
+            margin-bottom: 12px;
+            resize: none;
+        }
+
+        .confirmar-botones {
+            display: flex;
+            gap: 8px;
+        }
+
+        .confirmar-botones button {
+            flex: 1;
+            padding: 12px 6px;
+            font-size: 0.9rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.4);
+            cursor: pointer;
+            font-weight: 700;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.5), 0 2px 5px rgba(0,0,0,0.8);
+        }
+
+        .btn-conf-no {
+            background: linear-gradient(180deg, #ff8080 0%, #c62828 50%, #700000 100%);
+            color: white;
+        }
+
+        .btn-conf-si {
+            background: linear-gradient(180deg, #66bb6a 0%, #2e7d32 50%, #104010 100%);
+            color: white;
+        }
+
+        /* ===== AVISO VENCIMIENTO PRO ===== */
+        .pro-expiry-warning {
+            display: none;
+            background: linear-gradient(180deg, #3e2723 0%, #1a0f0c 100%);
+            border: 1px solid var(--warning);
+            color: #ffcc80;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            line-height: 1.4;
+            box-shadow: 0 0 15px rgba(255, 179, 0, 0.2);
+        }
+        .pro-expiry-warning strong { color: #fff; }
+
+        /* ===== BOTÓN HISTORIAL ===== */
+        .btn-historial {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            background:
+                linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 40%, rgba(255,255,255,0.1) 100%),
+                linear-gradient(180deg, #37474f 0%, #1c262b 100%);
+            color: #b0bec5;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.3), 0 3px 8px rgba(0,0,0,0.8);
+            transition: transform 0.05s;
+        }
+        .btn-historial:active { transform: scale(0.97); }
+
+        .badge {
+            display: inline-block;
+            background: var(--primary);
+            color: #000;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 1px 7px;
+            border-radius: 10px;
+            margin-left: 4px;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .modal-historial {
+            background:
+                linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%, rgba(255,255,255,0.1) 100%),
+                repeating-linear-gradient(0deg, transparent 0, transparent 4px, rgba(0,0,0,0.4) 4px, rgba(0,0,0,0.4) 5px),
+                linear-gradient(180deg, #2e7d32 0%, #1b5e20 50%, #0a3010 100%);
+            border-radius: 14px;
+            padding: 16px;
+            width: 100%;
+            max-width: 380px;
+            max-height: 85vh;
+            border: 2px solid #66bb6a;
+            box-shadow:
+                0 0 40px rgba(76, 175, 80, 0.4),
+                inset 0 2px 4px rgba(255,255,255,0.3),
+                0 20px 60px rgba(0,0,0,1);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            animation: popIn 0.2s ease-out;
+            position: relative;
+        }
+
+        .historial-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .historial-titulo {
+            color: #fff;
+            font-size: 1.05rem;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(0, 230, 118, 0.8);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-cerrar-hist {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: #fff;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .input-busqueda {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(0, 230, 118, 0.4);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            box-sizing: border-box;
+            font-family: sans-serif;
+        }
+        .input-busqueda:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 8px rgba(0, 230, 118, 0.4);
+        }
+
+        .historial-lista {
+            overflow-y: auto;
+            flex: 1;
+            margin: 0 -4px;
+            padding: 0 4px;
+            scrollbar-width: thin;
+            scrollbar-color: #66bb6a transparent;
+            padding-bottom: 60px;
+        }
+
+        .historial-lista::-webkit-scrollbar { width: 6px; }
+        .historial-lista::-webkit-scrollbar-thumb {
+            background: #66bb6a;
+            border-radius: 3px;
+        }
+
+        .historial-item {
+            background: rgba(0,0,0,0.55);
+            border: 1px solid rgba(0, 230, 118, 0.3);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 8px;
+            position: relative;
+            transition: background 0.2s;
+        }
+
+        .historial-item.seleccionado {
+            background: rgba(0, 230, 118, 0.15);
+            border-color: var(--primary);
+        }
+
+        .historial-checkbox {
+            display: none;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--primary);
+            transform: scale(1.5);
+        }
+
+        .modo-seleccion .historial-checkbox {
+            display: block;
+        }
+
+        .historial-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 6px;
+            gap: 8px;
+            padding-right: 25px;
+        }
+
+        .historial-nombre {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 14px;
+            word-break: break-word;
+            flex: 1;
+        }
+
+        .historial-monto {
+            color: #fff;
+            font-weight: bold;
+            font-size: 15px;
+            white-space: nowrap;
+            text-shadow: 0 0 6px rgba(0,230,118,0.6);
+        }
+
+        .historial-destino {
+            color: #b0bec5;
+            font-size: 12px;
+            font-family: monospace;
+            margin-bottom: 4px;
+        }
+
+        .historial-fecha {
+            color: #90a4ae;
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+
+        .historial-comprobante {
+            background: rgba(0,0,0,0.7);
+            border-left: 3px solid var(--primary);
+            padding: 6px 8px;
+            border-radius: 4px;
+            color: #ccc;
+            font-size: 11px;
+            font-family: monospace;
+            margin-bottom: 8px;
+            word-break: break-word;
+            max-height: 60px;
+            overflow-y: auto;
+        }
+
+        .historial-acciones {
+            display: flex;
+            gap: 6px;
+        }
+
+        .historial-acciones button {
+            flex: 1;
+            padding: 6px;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.3);
+            cursor: pointer;
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.3), 0 1px 3px rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-copiar-comp {
+            background: linear-gradient(180deg, #42a5f5 0%, #1565c0 100%);
+            color: #fff;
+        }
+
+        .btn-compartir-item {
+            background: linear-gradient(180deg, #ab47bc 0%, #6a1b9a 100%);
+            color: #fff;
+        }
+
+        .btn-borrar-item {
+            background: linear-gradient(180deg, #ef5350 0%, #b71c1c 100%);
+            color: #fff;
+        }
+
+        .historial-vacio {
+            text-align: center;
+            color: #90a4ae;
+            padding: 30px 10px;
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        .historial-footer {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-vaciar-todo {
+            flex: 1;
+            padding: 10px;
+            background: linear-gradient(180deg, #ef5350 0%, #8b0000 100%);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.4), 0 2px 5px rgba(0,0,0,0.8);
+        }
+
+        .btn-seleccionar {
+            flex: 1;
+            padding: 10px;
+            background: linear-gradient(180deg, #37474f 0%, #1c262b 100%);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.4), 0 2px 5px rgba(0,0,0,0.8);
+        }
+
+        .btn-seleccionar.activo {
+            background: linear-gradient(180deg, #66bb6a 0%, #2e7d32 100%);
+            border-color: var(--primary);
+        }
+
+        .barra-seleccion {
+            display: none;
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            right: 15px;
+            background: linear-gradient(180deg, #2e7d32 0%, #1b5e20 100%);
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            padding: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.8);
+            z-index: 10;
+            justify-content: space-between;
+            align-items: center;
+            animation: popIn 0.2s ease-out;
+        }
+
+        .barra-seleccion.activa { display: flex; }
+
+        .barra-seleccion span {
+            color: #fff;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .btn-share-sel {
+            padding: 8px 12px;
+            background: linear-gradient(180deg, #ab47bc 0%, #6a1b9a 100%);
+            color: #fff;
+            border: 1px solid #fff;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .info-section {
+            margin-top: 15px;
+            border: 1px solid rgba(0, 230, 118, 0.3);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+
+        .info-header {
+            padding: 12px;
+            background: rgba(0, 230, 118, 0.1);
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+
+        .info-header:active { background: rgba(0, 230, 118, 0.2); }
+
+        .info-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, padding 0.3s ease;
+            padding: 0 12px;
+            color: #ddd;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .info-section.abierta .info-content {
+            max-height: 500px;
+            padding: 12px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .info-content p {
+            margin-bottom: 10px;
+        }
+
+        .info-content strong {
+            color: #fff;
+        }
+
+        .opciones-copia {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-opcion {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.3);
+            background: rgba(0,0,0,0.5);
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .btn-opcion.activa {
+            border-color: var(--primary);
+            background: rgba(0, 230, 118, 0.15);
+            box-shadow: 0 0 10px rgba(0, 230, 118, 0.3);
+        }
+
+        .btn-opcion .candado {
+            color: #ffb300;
+            font-size: 14px;
+        }
+
+        .btn-pro {
+            margin-top: 12px;
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(180deg, #ffd070 0%, #ff9500 50%, #d07000 100%);
+            color: #000;
+            border: 1px solid #fff;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 149, 0, 0.4);
+            text-shadow: 0 1px 1px rgba(255,255,255,0.5);
+            transition: transform 0.1s;
+        }
+        .btn-pro:active { transform: scale(0.97); }
+
+        .modal-compartir-opciones {
+            background:
+                linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%, rgba(255,255,255,0.1) 100%),
+                repeating-linear-gradient(0deg, transparent 0, transparent 4px, rgba(0,0,0,0.4) 4px, rgba(0,0,0,0.4) 5px),
+                linear-gradient(180deg, #2e7d32 0%, #1b5e20 50%, #0a3010 100%);
+            border-radius: 14px;
+            padding: 16px;
+            width: 100%;
+            max-width: 340px;
+            border: 2px solid #66bb6a;
+            box-shadow: 0 0 40px rgba(76, 175, 80, 0.4), inset 0 2px 4px rgba(255,255,255,0.3), 0 20px 60px rgba(0,0,0,1);
+            box-sizing: border-box;
+            animation: popIn 0.2s ease-out;
+        }
+
+        .btn-share-opt {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-share-opt:active { transform: scale(0.97); }
+        
+        .btn-share-opt.correo {
+            border-color: var(--primary);
+            background: rgba(0, 230, 118, 0.15);
+            box-shadow: 0 0 10px rgba(0, 230, 118, 0.3);
+        }
+
+        .btn-share-opt .opt-icon {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-share-opt .pro-badge {
+            background: #ffb300;
+            color: #000;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: 8px;
+        }
+
+        .modal-pro-venta {
+            background:
+                linear-gradient(135deg, rgba(255,215,0,0.15) 0%, transparent 50%, rgba(255,215,0,0.05) 100%),
+                repeating-linear-gradient(0deg, transparent 0, transparent 4px, rgba(0,0,0,0.6) 4px, rgba(0,0,0,0.6) 5px),
+                linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%);
+            border-radius: 16px;
+            padding: 20px;
+            width: 100%;
+            max-width: 360px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 2px solid #ffd700;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.3), inset 0 2px 4px rgba(255,255,255,0.1), 0 20px 60px rgba(0,0,0,1);
+            box-sizing: border-box;
+            animation: popIn 0.3s ease-out;
+            position: relative;
+            text-align: center;
+        }
+
+        .pro-titulo {
+            color: #ffd700;
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .pro-subtitulo {
+            color: #bbb;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+
+        .pro-beneficios {
+            text-align: left;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .pro-beneficio-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #eee;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+        .pro-beneficio-item:last-child { margin-bottom: 0; }
+
+        .pro-check {
+            color: #00e676;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .btn-pagar-pro {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(180deg, #ffd700 0%, #ffb300 50%, #d07000 100%);
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4), inset 0 1px 2px rgba(255,255,255,0.8);
+            transition: transform 0.1s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .btn-pagar-pro:active { transform: scale(0.97); }
+
+        .btn-cerrar-pro {
+            display: block;
+            width: 100%;
+            margin-top: 12px;
+            background: transparent;
+            border: none;
+            color: #777;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .input-codigo-pro {
+            width: 100%;
+            padding: 10px;
+            background: #0a0a0a;
+            border: 1px solid #ffd700;
+            border-radius: 8px;
+            color: #fff;
+            font-family: monospace;
+            font-size: 14px;
+            text-align: center;
+            letter-spacing: 1px;
+            outline: none;
+            box-sizing: border-box;
+            text-transform: uppercase;
+        }
+        .input-codigo-pro:focus {
+            border-color: #ffb300;
+            box-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+        }
+
+        .modal-bienvenida {
+            background:
+                linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%, rgba(255,255,255,0.1) 100%),
+                repeating-linear-gradient(0deg, transparent 0, transparent 4px, rgba(0,0,0,0.4) 4px, rgba(0,0,0,0.4) 5px),
+                linear-gradient(180deg, #2e7d32 0%, #1b5e20 50%, #0a3010 100%);
+            border-radius: 14px;
+            padding: 16px;
+            width: 100%;
+            max-width: 360px;
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 2px solid #66bb6a;
+            box-shadow:
+                0 0 40px rgba(76, 175, 80, 0.4),
+                inset 0 2px 4px rgba(255,255,255,0.3),
+                0 20px 60px rgba(0,0,0,1);
+            box-sizing: border-box;
+            animation: popIn 0.2s ease-out;
+        }
+        .bienvenida-contenido {
+            color: #ddd;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            padding: 10px 12px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(0, 230, 118, 0.4);
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        .bienvenida-contenido p { margin-bottom: 10px; }
+        .bienvenida-contenido p:last-child { margin-bottom: 0; }
+        .bienvenida-contenido strong { color: #fff; }
+        .btn-bienvenida-ok {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(180deg, #66bb6a 0%, #2e7d32 50%, #104010 100%);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.5), 0 2px 5px rgba(0,0,0,0.8);
+        }
+        .btn-bienvenida-ok:active { transform: scale(0.97); }
+    </style>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1b5e20">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+
+    <button id="btnInstalar" class="btn-instalar" onclick="instalarApp()">
+        📲 Instalar Aplicación
+    </button>
+
+    <div class="card">
+        <h2>Transferencia Express <span id="proBadgeHeader" class="pro-header-badge" style="display:none;">PRO</span></h2>
+
+        <div id="proExpiryWarning" class="pro-expiry-warning" style="display:none;"></div>
+
+        <div id="pendingPanel" class="pending-alert">
+            <div id="pendingList"></div>
+        </div>
+
+        <button class="btn-contacto" onclick="abrirAgenda()">
+            <span>Seleccionar Contacto</span>
+            <div class="icon-box">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            </div>
+        </button>
+
+        <div id="nombreContactoContainer" style="display: none; margin-bottom: 15px;">
+            <label>Contacto seleccionado</label>
+            <input type="text" id="nombreContacto" readonly style="background: #1a1a1a; color: var(--primary); font-weight: bold; border-style: solid;">
+        </div>
+
+        <div class="separator"></div>
+
+        <label>Número de Destino (sin +53)</label>
+        <input type="tel" id="destino" placeholder="Ej: 51700100" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="tel">
+
+        <label>Tu Clave de Transferencia</label>
+        <input type="password" id="clave" placeholder="Ej: 1234" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off">
+        <div style="font-size: 12px; color: #a5d6a7; margin-top: 5px; margin-bottom: 15px;">
+            <input type="checkbox" id="guardarClave"> Guardar clave en este dispositivo
+        </div>
+
+        <label>Monto a Transferir (CUP)</label>
+        <input type="number" id="monto" placeholder="Ej: 500" inputmode="decimal" min="1" max="100000" step="0.01">
+        
+        <div class="quick-amounts">
+            <button onclick="setMonto(120)">120</button>
+            <button onclick="setMonto(240)">240</button>
+            <button onclick="setMonto(360)">360</button>
+        </div>
+
+        <button class="btn-transfer" id="btnTransferir" onclick="generarCodigo()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 00-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.03 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
+            <span id="btnText">Transferir</span>
+        </button>
+
+        <button class="btn-historial" onclick="abrirHistorial()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/>
+            </svg>
+            <span>Ver historial <span id="badgeHistorial" class="badge">0</span></span>
+        </button>
+
+        <div class="info-section" id="infoSection">
+            <div class="info-header" onclick="toggleInfo()">
+                <span>🔒 Lo que debes conocer</span>
+                <span id="iconoInfo">▼</span>
+            </div>
+            <div class="info-content">
+                <p><strong>Protege tu contraseña:</strong> Al transferir, la app copia el código al portapapeles para que puedas usarlo si la red falla.</p>
+                <p>En la versión gratuita, por tu seguridad, <strong>NO se copia tu contraseña al portapapeles</strong>. Si el marcador falla, solo tendrás que pegar y escribirla a mano entre los asteriscos (* *).</p>
+                
+                <div class="opciones-copia">
+                    <div class="btn-opcion" id="opcionCopiaSeguro" onclick="seleccionarOpcionCopia('seguro')">
+                        <span>🛡️ Copiar sin contraseña (Seguro)</span>
+                        <span>🔓✓</span>
+                    </div>
+                    <div class="btn-opcion" id="opcionCopiaCompleto" onclick="seleccionarOpcionCopia('completo')">
+                        <span>🔓 Copiar código completo (con clave)</span>
+                        <span class="candado" id="candadoCompleto">🔒 Pro</span>
+                    </div>
+                    <div class="btn-opcion" id="opcionCopiaNada" onclick="seleccionarOpcionCopia('nada')">
+                        <span>📋 No copiar nada</span>
+                        <span class="candado" id="candadoNada">🔒 Pro</span>
+                    </div>
+                </div>
+
+                <button class="btn-pro" id="btnDesbloquearPro" onclick="abrirModalPro()">
+                    🚀 Desbloquear Versión Pro
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalConfirmar">
+        <div class="modal-confirmar" style="position: relative;">
+            <button onclick="cerrarModalConfirmar()" style="position: absolute; top: 10px; right: 10px; background: transparent; border: none; color: #ff8080; font-size: 24px; cursor: pointer; font-weight: bold;">✕</button>
+            <div class="confirmar-titulo">
+                <span>✅</span>
+                <span>¿Se completó la transferencia?</span>
+            </div>
+            <div class="confirmar-mensaje">
+                Si la red se cayó o el marcador no abrió, di "No" para guardarla en pendientes. Si se realizó, di "Sí" y guarda el comprobante.
+            </div>
+            
+            <textarea class="confirmar-input" id="comprobante" rows="2" placeholder="Opcional: Nota para guardar o compartir..."></textarea>
+
+            <div class="confirmar-botones">
+                <button class="btn-conf-no" onclick="resolverTransferencia(false)">No, falló</button>
+                <button class="btn-conf-si" onclick="resolverTransferencia(true)">Sí, completada</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalHistorial">
+        <div class="modal-historial" id="modalHistorialContent">
+            <div class="historial-header">
+                <div class="historial-titulo">
+                    <span>📋</span>
+                    <span>Historial</span>
+                </div>
+                <button class="btn-cerrar-hist" onclick="cerrarHistorial()">✕</button>
+            </div>
+            
+            <input type="text" id="buscadorHistorial" class="input-busqueda" placeholder="🔍 Buscar por nombre, número, monto, fecha u hora..." oninput="filtrarHistorial()">
+            
+            <div class="historial-lista" id="historialLista"></div>
+            
+            <div class="historial-footer" id="historialFooter" style="display:none;">
+                <button class="btn-seleccionar" id="btnModoSeleccion" onclick="toggleModoSeleccion()">☑️ Seleccionar</button>
+                <button class="btn-vaciar-todo" onclick="vaciarHistorial()">🗑️ Vaciar</button>
+            </div>
+
+            <div class="barra-seleccion" id="barraSeleccion">
+                <span id="txtSeleccion">0 seleccionados</span>
+                <button class="btn-share-sel" onclick="abrirModalCompartir('seleccion')">📤 Compartir</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOpcionesCompartir">
+        <div class="modal-compartir-opciones">
+            <div class="confirmar-titulo">
+                <span>📤</span>
+                <span>¿Cómo deseas compartir?</span>
+            </div>
+            <div style="color: #ddd; font-size: 12px; margin-bottom: 12px; text-align: center;">
+                Selecciona el destino para tu historial.
+            </div>
+
+            <button class="btn-share-opt correo" onclick="compartirPorCorreo()">
+                <div class="opt-icon"><span>✉️</span> Correo Electrónico</div>
+                <span style="color: var(--primary);">Gratis</span>
+            </button>
+
+            <button class="btn-share-opt" onclick="compartirPro('WhatsApp')">
+                <div class="opt-icon"><span>🟢</span> WhatsApp</div>
+                <span class="pro-badge">PRO 🔒</span>
+            </button>
+
+            <button class="btn-share-opt" onclick="compartirPro('Telegram')">
+                <div class="opt-icon"><span>🔵</span> Telegram</div>
+                <span class="pro-badge">PRO 🔒</span>
+            </button>
+
+            <button class="btn-share-opt" onclick="compartirPro('SMS')">
+                <div class="opt-icon"><span>💬</span> SMS</div>
+                <span class="pro-badge">PRO 🔒</span>
+            </button>
+
+            <button class="btn-conf-no" style="width: 100%; margin-top: 10px;" onclick="cerrarModalCompartir()">Cancelar</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalPro">
+        <div class="modal-pro-venta">
+            <div class="pro-titulo" id="proModalTitulo">👑 Versión Pro</div>
+            <div class="pro-subtitulo" id="proModalSubtitulo">Elige tu plan: <strong style="color:#ffd700;">100 CUP trimestral</strong> o <strong style="color:#ffd700;">1000 CUP de por vida</strong></div>
+            
+            <div id="proSinActivarPanel">
+                <div class="pro-beneficios">
+                    <div class="pro-beneficio-item">
+                        <span class="pro-check">✅</span>
+                        <span>Copia el código completo (con tu clave) al portapapeles.</span>
+                    </div>
+                    <div class="pro-beneficio-item">
+                        <span class="pro-check">✅</span>
+                        <span>Opción de máxima privacidad: "No copiar nada".</span>
+                    </div>
+                    <div class="pro-beneficio-item">
+                        <span class="pro-check">✅</span>
+                        <span>Comparte tu historial por WhatsApp, Telegram y SMS.</span>
+                    </div>
+                    <div class="pro-beneficio-item">
+                        <span class="pro-check">✅</span>
+                        <span>Guarda múltiples transferencias en pendientes (cola).</span>
+                    </div>
+                    <div class="pro-beneficio-item">
+                        <span class="pro-check">✅</span>
+                        <span>El botón <strong>Guardar clave en el dispositivo</strong> Sí Funciona.</span>
+                    </div>
+                </div>
+
+                <button class="btn-pagar-pro" onclick="comprarPlan('trimestral')">100 CUP · Trimestral</button>
+                <button class="btn-pagar-pro" style="margin-top:8px;background:linear-gradient(180deg,#00e676 0%,#009624 100%);" onclick="comprarPlan('vida')">1000 CUP · De por vida</button>
+
+                <div style="margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,215,0,0.3);">
+                    <div style="color:#ffd700; font-size:13px; font-weight:bold; margin-bottom:8px;">¿Ya tienes código de activación?</div>
+                    <input type="text" id="inputCodigoPro" class="input-codigo-pro" placeholder="TE-X-XXXXXX-XXXXXXXX" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+                    <button id="btnActivarCodigo" class="btn-pagar-pro" style="background:linear-gradient(180deg,#00e676 0%,#009624 100%); margin-top:8px;" onclick="intentarActivarPro()">✅ Activar código</button>
+                    <div style="color:#888; font-size:11px; margin-top:6px;">Requiere conexión a internet para registrar el código</div>
+                </div>
+
+                <button class="btn-cerrar-pro" onclick="cerrarModalPro()">Quizás más tarde</button>
+            </div>
+
+            <div id="proActivadoPanel" style="display:none;">
+                <div id="proEstadoInfo" style="color:#ddd; font-size:13px; margin-bottom:20px; line-height:1.7; text-align:left; padding:12px; background:rgba(0,0,0,0.5); border:1px solid rgba(0,230,118,0.3); border-radius:8px;"></div>
+                <button class="btn-pagar-pro" style="background:linear-gradient(180deg,#66bb6a 0%,#2e7d32 50%,#104010 100%);" onclick="cerrarModalPro()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalBienvenida">
+        <div class="modal-bienvenida">
+            <div class="confirmar-titulo">
+                <span>🔒</span>
+                <span>Lo que debes conocer</span>
+            </div>
+            <div class="bienvenida-contenido">
+                <p><strong>Protege tu contraseña:</strong> Al transferir, la app copia el código al portapapeles para que puedas usarlo si la red falla.</p>
+                <p>En la versión gratuita, por tu seguridad, <strong>NO se copia tu contraseña al portapapeles</strong>. Si el marcador falla, solo tendrás que pegar y escribirla a mano entre los asteriscos (* *).</p>
+                <p>Con la <strong>Versión Pro</strong> podrás copiar el código completo con tu clave y compartir por WhatsApp, Telegram y SMS.</p>
+            </div>
+            <button class="btn-bienvenida-ok" onclick="aceptarBienvenida()">✅ Entendido, continuar</button>
+        </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite">Mensaje</div>
+
+    <script>
+    let procesandoTransferencia = false;
+    let datosTransferenciaActual = null;
+    let deferredPrompt; 
+    let modoSeleccion = false;
+    let seleccionados = new Set();
+    let ultimoFiltro = []; 
+    let contextoCompartir = null; 
+    let activandoPro = false;
+
+    function mostrarMensaje(texto) {
+        let toast = document.getElementById("toast");
+        toast.innerText = texto;
+        toast.className = "show";
+        setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3500);
+    }
+
+    // ============================================================
+    // 👑 SISTEMA DE LICENCIAS PRO (validación offline con HMAC)
+    // ============================================================
+    const PRO_SECRET_OBF = 'VFgtRVhQUkVTUy1QUk8tMjAyNi1TRUNSRVQ=';
+    const PRO_DURACION_TRIMESTRAL_MS = 90 * 24 * 60 * 60 * 1000;
+    const CONTACTO_VENTAS_EMAIL = 'expressapplabs@gmail.com';
+
+    function getProSecret() {
+        try { return atob(PRO_SECRET_OBF); }
+        catch { return ''; }
+    }
+
+    async function hmacShort8(payload) {
+        const enc = new TextEncoder();
+        const key = await crypto.subtle.importKey(
+            'raw', enc.encode(getProSecret()),
+            { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
+        );
+        const sig = await crypto.subtle.sign('HMAC', key, enc.encode(payload));
+        const bytes = new Uint8Array(sig);
+        let hex = '';
+        for (let i = 0; i < bytes.length; i++) {
+            hex += bytes[i].toString(16).padStart(2, '0');
+        }
+        return hex.slice(0, 8).toUpperCase();
+    }
+
+    async function validarCodigoPro(codigo) {
+        try {
+            codigo = String(codigo || '').trim().toUpperCase().replace(/\s+/g, '');
+            const match = codigo.match(/^TE-(T|V)-([A-Z0-9]{6})-([0-9A-F]{8})$/);
+            if (!match) return { valido: false, error: 'Formato inválido. Debe ser tipo TE-T-A1B2C3-D4E5F6A7' };
+            const planCode = match[1];
+            const serial = match[2];
+            const sig = match[3];
+            const payload = `TE-${planCode}-${serial}`;
+            const expected = await hmacShort8(payload);
+            if (sig !== expected) return { valido: false, error: 'Código incorrecto o alterado' };
+            return {
+                valido: true,
+                plan: planCode === 'T' ? 'trimestral' : 'vida',
+                serial
+            };
+        } catch (e) {
+            console.error('[Pro] Error al validar:', e);
+            return { valido: false, error: 'Error al validar (navegador incompatible)' };
+        }
+    }
+
+    async function canjearCodigoPro(codigo) {
+        try {
+            const resp = await fetch('/.netlify/functions/redeem', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ codigo })
+            });
+            if (resp.status === 404) {
+                return { ok: false, error: 'La activación con código requiere que la app esté desplegada en Netlify (con Functions). En local no está disponible.' };
+            }
+            if (!resp.ok) {
+                let txt = '';
+                try { txt = await resp.text(); } catch (e) {}
+                return { ok: false, error: 'Error del servidor (' + resp.status + '): ' + txt };
+            }
+            const data = await resp.json();
+            if (!data.ok) return { ok: false, error: data.error || 'Código no válido' };
+            return { ok: true, licencia: data.licencia };
+        } catch (e) {
+            return { ok: false, error: 'sin_conexion' };
+        }
+    }
+
+    function activarLicenciaPro(plan, serial, codigo) {
+        const now = Date.now();
+        const expiresAt = plan === 'trimestral' ? now + PRO_DURACION_TRIMESTRAL_MS : null;
+        const lic = { plan, serial, activatedAt: now, expiresAt, codigo };
+        localStorage.setItem('proLicencia', JSON.stringify(lic));
+        return lic;
+    }
+
+    function obtenerEstadoPro() {
+        try {
+            const raw = localStorage.getItem('proLicencia');
+            if (!raw) return { activo: false };
+            const lic = JSON.parse(raw);
+            if (!lic.plan || !lic.activatedAt) return { activo: false };
+            if (lic.expiresAt && Date.now() > lic.expiresAt) {
+                return { activo: false, expirado: true, plan: lic.plan, serial: lic.serial, expiresAt: lic.expiresAt };
+            }
+            return { activo: true, ...lic };
+        } catch {
+            return { activo: false };
+        }
+    }
+
+    function requierePro() {
+        return obtenerEstadoPro().activo;
+    }
+
+    window.revocarLicenciaPro = function() {
+        if (!confirm('¿Revocar la licencia Pro en este dispositivo?')) return;
+        localStorage.removeItem('proLicencia');
+        actualizarUIPro();
+        if (document.getElementById('modalPro').classList.contains('activo')) {
+            actualizarModalPro();
+        }
+        mostrarMensaje('🔓 Licencia revocada');
+    };
+
+    function actualizarUIPro() {
+        const estado = obtenerEstadoPro();
+        const badge = document.getElementById('proBadgeHeader');
+        if (badge) badge.style.display = estado.activo ? 'inline-block' : 'none';
+
+        const btnPro = document.getElementById('btnDesbloquearPro');
+        if (btnPro) {
+            if (estado.activo) {
+                btnPro.innerHTML = '👑 Pro activo · ' + (estado.plan === 'vida' ? 'De por vida' : 'Trimestral');
+                btnPro.style.background = 'linear-gradient(180deg, #66bb6a 0%, #2e7d32 50%, #104010 100%)';
+                btnPro.style.color = '#fff';
+                btnPro.style.textShadow = '0 1px 2px rgba(0,0,0,0.5)';
+            } else {
+                btnPro.innerHTML = '🚀 Desbloquear Versión Pro';
+                btnPro.style.background = 'linear-gradient(180deg, #ffd070 0%, #ff9500 50%, #d07000 100%)';
+                btnPro.style.color = '#000';
+                btnPro.style.textShadow = '0 1px 1px rgba(255,255,255,0.5)';
+            }
+        }
+
+        document.querySelectorAll('.pro-badge').forEach(el => {
+            if (estado.activo) {
+                el.textContent = 'PRO ✓';
+                el.style.background = '#00e676';
+                el.style.color = '#000';
+            } else {
+                el.textContent = 'PRO 🔒';
+                el.style.background = '#ffb300';
+                el.style.color = '#000';
+            }
+        });
+
+        document.querySelectorAll('.btn-opcion .candado').forEach(el => {
+            if (estado.activo) {
+                el.textContent = '✓ Pro';
+                el.style.color = '#00e676';
+            } else {
+                el.textContent = '🔒 Pro';
+                el.style.color = '#ffb300';
+            }
+        });
+
+        actualizarOpcionesCopia();
+        actualizarAvisoVencimientoPro();
+    }
+
+    function actualizarAvisoVencimientoPro() {
+        const el = document.getElementById('proExpiryWarning');
+        if (!el) return;
+        const estado = obtenerEstadoPro();
+        if (!estado.activo || estado.plan !== 'trimestral' || !estado.expiresAt) {
+            el.style.display = 'none';
+            el.innerHTML = '';
+            return;
+        }
+        const msRestantes = estado.expiresAt - Date.now();
+        const dias = Math.ceil(msRestantes / (24 * 60 * 60 * 1000));
+        if (dias > 7) {
+            el.style.display = 'none';
+            el.innerHTML = '';
+            return;
+        }
+        const fecha = formatearFecha(estado.expiresAt);
+        const textoDias = dias <= 0 ? 'hoy' : 'en ' + dias + ' día(s)';
+        el.innerHTML = '⏳ <strong>Tu Pro trimestral vence ' + textoDias + '</strong> (' +
+            escapeHTML(fecha) + '). Renueva con un código nuevo para no perder las funciones Pro.';
+        el.style.display = 'block';
+    }
+
+    function actualizarModalPro() {
+        const estado = obtenerEstadoPro();
+        const sinActivar = document.getElementById('proSinActivarPanel');
+        const activado = document.getElementById('proActivadoPanel');
+        const titulo = document.getElementById('proModalTitulo');
+        const subtitulo = document.getElementById('proModalSubtitulo');
+        const info = document.getElementById('proEstadoInfo');
+
+        if (estado.activo) {
+            titulo.textContent = '👑 Pro ACTIVO';
+            subtitulo.textContent = estado.plan === 'vida' ? 'Plan De por vida' : 'Plan Trimestral';
+            let html = '';
+            html += '<div><strong style="color:#ffd700;">Plan:</strong> ' + (estado.plan === 'vida' ? 'De por vida' : 'Trimestral (90 días)') + '</div>';
+            html += '<div><strong style="color:#ffd700;">Código:</strong> <span style="font-family:monospace; font-size:11px;">' + escapeHTML(estado.codigo || '') + '</span></div>';
+            html += '<div><strong style="color:#ffd700;">Activado:</strong> ' + escapeHTML(formatearFecha(estado.activatedAt)) + '</div>';
+            if (estado.expiresAt) {
+                const diasRestantes = Math.max(0, Math.ceil((estado.expiresAt - Date.now()) / (24*60*60*1000)));
+                html += '<div><strong style="color:#ffd700;">Expira:</strong> ' + escapeHTML(formatearFecha(estado.expiresAt)) + ' (' + diasRestantes + ' días)</div>';
+            } else {
+                html += '<div><strong style="color:#ffd700;">Expira:</strong> Nunca</div>';
+            }
+            html += '<div style="margin-top:8px; font-size:11px; color:#ffb300;">⚠️ Guarda tu código. Si borras los datos de la app, deberás reingresarlo.</div>';
+            info.innerHTML = html;
+            sinActivar.style.display = 'none';
+            activado.style.display = 'block';
+        } else {
+            titulo.textContent = '👑 Versión Pro';
+            if (estado.expirado) {
+                subtitulo.innerHTML = '<span style="color:#ff8080;">Tu plan expiró el ' + escapeHTML(formatearFecha(estado.expiresAt)) + '</span><br>Renueva o compra un nuevo plan';
+            } else {
+                subtitulo.innerHTML = 'Elige tu plan: <strong style="color:#ffd700;">100 CUP trimestral</strong> o <strong style="color:#ffd700;">1000 CUP de por vida</strong>';
+            }
+            sinActivar.style.display = 'block';
+            activado.style.display = 'none';
+        }
+    }
+
+    function comprarPlan(plan) {
+        const planNombre = plan === 'trimestral' ? 'Trimestral (100 CUP · 90 días)' : 'De por vida (1000 CUP)';
+        const asunto = encodeURIComponent('Compra Pro ' + planNombre + ' - Transferencia Express');
+        const cuerpo = encodeURIComponent(
+            'Hola,\n\n' +
+            'Quiero comprar la Versión Pro de Transferencia Express.\n\n' +
+            'Plan: ' + planNombre + '\n\n' +
+            'Por favor envíenme las instrucciones de pago.\n\n' +
+            'Gracias.'
+        );
+        try {
+            window.location.href = 'mailto:' + CONTACTO_VENTAS_EMAIL + '?subject=' + asunto + '&body=' + cuerpo;
+        } catch (e) {
+            mostrarMensaje('📧 Escribe a: ' + CONTACTO_VENTAS_EMAIL);
+            return;
+        }
+        mostrarMensaje('📧 Abriendo correo... Si no abre, escribe a: ' + CONTACTO_VENTAS_EMAIL);
+    }
+
+    async function intentarActivarPro() {
+        if (activandoPro) return;
+
+        const input = document.getElementById('inputCodigoPro');
+        const btn = document.getElementById('btnActivarCodigo');
+        const codigo = input.value.trim();
+
+        if (!codigo) {
+            mostrarMensaje('⚠️ Ingresa un código de activación');
+            return;
+        }
+
+        const local = await validarCodigoPro(codigo);
+        if (!local.valido) {
+            mostrarMensaje('❌ ' + local.error);
+            return;
+        }
+
+        activandoPro = true;
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = '⏳ Validando con servidor...';
+        }
+
+        const res = await canjearCodigoPro(codigo);
+
+        activandoPro = false;
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = '✅ Activar código';
+        }
+
+        if (!res.ok) {
+            if (res.error === 'sin_conexion') {
+                mostrarMensaje('📡 Necesitas conexión a internet para activar el código. Inténtalo cuando tengas señal.');
+            } else {
+                mostrarMensaje('❌ ' + res.error);
+            }
+            return;
+        }
+
+        const lic = res.licencia;
+        localStorage.setItem('proLicencia', JSON.stringify(lic));
+        input.value = '';
+
+        if (lic.expiresAt && Date.now() > lic.expiresAt) {
+            mostrarMensaje('⚠️ Este código ya expiró el ' + formatearFecha(lic.expiresAt) + '. Necesitas uno nuevo.');
+        } else {
+            mostrarMensaje(lic.plan === 'vida'
+                ? '🎉 ¡Pro de por vida activado!'
+                : '🎉 ¡Pro trimestral activado por 90 días!');
+        }
+
+        actualizarUIPro();
+        actualizarModalPro();
+    }
+
+    // ============================================================
+    // 📋 OPCIONES DE COPIA (Pro: completo / nada · Free: seguro)
+    // ============================================================
+    function obtenerOpcionCopia() {
+        if (!requierePro()) return 'seguro';
+        const guardada = localStorage.getItem('opcionCopia');
+        if (guardada === 'completo' || guardada === 'nada') return guardada;
+        return 'seguro';
+    }
+
+    function seleccionarOpcionCopia(tipo) {
+        if (tipo === 'seguro') {
+            localStorage.setItem('opcionCopia', 'seguro');
+            actualizarOpcionesCopia();
+            mostrarMensaje('🛡️ Copiar sin contraseña activado');
+            return;
+        }
+        if (!requierePro()) {
+            abrirModalPro();
+            return;
+        }
+        if (tipo === 'completo' || tipo === 'nada') {
+            localStorage.setItem('opcionCopia', tipo);
+            actualizarOpcionesCopia();
+            mostrarMensaje(tipo === 'completo'
+                ? '🔓 Copiar código completo activado'
+                : '📋 No copiar nada activado');
+        }
+    }
+
+    function actualizarOpcionesCopia() {
+        const activa = obtenerOpcionCopia();
+        const mapa = {
+            seguro: document.getElementById('opcionCopiaSeguro'),
+            completo: document.getElementById('opcionCopiaCompleto'),
+            nada: document.getElementById('opcionCopiaNada')
+        };
+        Object.keys(mapa).forEach(function(k) {
+            if (mapa[k]) mapa[k].classList.toggle('activa', k === activa);
+        });
+    }
+
+    // ============================================================
+    // 📤 COMPARTIR PRO (WhatsApp / Telegram / SMS)
+    // ============================================================
+    function compartirPro(plataforma) {
+        if (!requierePro()) {
+            abrirModalPro();
+            return;
+        }
+        if (!contextoCompartir) {
+            mostrarMensaje('⚠️ Nada que compartir');
+            return;
+        }
+
+        const texto = generarTextoCompartir(contextoCompartir.items);
+        const encoded = encodeURIComponent(texto);
+        let url = '';
+
+        if (plataforma === 'WhatsApp') {
+            url = 'https://wa.me/?text=' + encoded;
+        } else if (plataforma === 'Telegram') {
+            url = 'https://t.me/share/url?text=' + encoded;
+        } else if (plataforma === 'SMS') {
+            url = 'sms:?body=' + encoded;
+        }
+
+        if (!url) {
+            mostrarMensaje('❌ Plataforma no soportada');
+            return;
+        }
+
+        cerrarModalCompartir();
+        if (modoSeleccion) toggleModoSeleccion();
+
+        try {
+            window.location.href = url;
+            mostrarMensaje('📤 Abriendo ' + plataforma + '...');
+        } catch (e) {
+            mostrarMensaje('❌ No se pudo abrir ' + plataforma);
+        }
+    }
+
+    // ============================================================
+    // 👋 BIENVENIDA OBLIGATORIA
+    // ============================================================
+    function verificarBienvenida() {
+        if (!localStorage.getItem('bienvenidaVista')) {
+            document.getElementById('modalBienvenida').classList.add('activo');
+        }
+    }
+
+    function aceptarBienvenida() {
+        localStorage.setItem('bienvenidaVista', '1');
+        document.getElementById('modalBienvenida').classList.remove('activo');
+        document.getElementById('infoSection').classList.add('abierta');
+        document.getElementById('iconoInfo').innerText = '▲';
+    }
+
+    // ============================================================
+    // 📲 INSTALACIÓN PWA
+    // ============================================================
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+        document.getElementById('btnInstalar').style.display = 'none';
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!window.matchMedia('(display-mode: standalone)').matches && window.navigator.standalone !== true) {
+            document.getElementById('btnInstalar').style.display = 'block';
+        }
+    });
+
+    function instalarApp() {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((choiceResult) => {
+                if (choiceResult.outcome === 'accepted') {
+                    mostrarMensaje("✅ ¡App instalada con éxito!");
+                    document.getElementById('btnInstalar').style.display = 'none';
+                } else {
+                    mostrarMensaje("❌ Instalación cancelada.");
+                }
+                deferredPrompt = null;
+            });
+        } else {
+            mostrarMensaje("⚠️ Para instalar, abre el menú del navegador y selecciona 'Añadir a pantalla de inicio'.");
+        }
+    }
+
+    window.addEventListener('appinstalled', () => {
+        document.getElementById('btnInstalar').style.display = 'none';
+        mostrarMensaje("✅ App instalada correctamente.");
+    });
+
+    // ============================================================
+    // 🔐 CIFRADO DE CLAVE
+    // ============================================================
+    const CLAVE_SALT = 'transf-express-v1-salt';
+    const CLAVE_ITER = 100000;
+
+    async function derivarLlave() {
+        const enc = new TextEncoder();
+        const material = enc.encode(
+            'transf-express|' + (navigator.userAgent || '') + '|' + CLAVE_SALT
+        );
+        const keyMaterial = await crypto.subtle.importKey(
+            'raw', material, { name: 'PBKDF2' }, false, ['deriveKey']
+        );
+        return crypto.subtle.deriveKey(
+            { name: 'PBKDF2', salt: enc.encode(CLAVE_SALT), iterations: CLAVE_ITER, hash: 'SHA-256' },
+            keyMaterial,
+            { name: 'AES-GCM', length: 256 },
+            false,
+            ['encrypt', 'decrypt']
+        );
+    }
+
+    async function cifrarClave(clave) {
+        try {
+            const key = await derivarLlave();
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const cifrado = await crypto.subtle.encrypt(
+                { name: 'AES-GCM', iv }, key, new TextEncoder().encode(clave)
+            );
+            return JSON.stringify({
+                iv: Array.from(iv),
+                data: Array.from(new Uint8Array(cifrado))
+            });
+        } catch (e) {
+            console.warn('Cifrado no disponible, usando fallback', e);
+            return null;
+        }
+    }
+
+    async function descifrarClave(payloadStr) {
+        try {
+            const { iv, data } = JSON.parse(payloadStr);
+            const key = await derivarLlave();
+            const descifrado = await crypto.subtle.decrypt(
+                { name: 'AES-GCM', iv: new Uint8Array(iv) },
+                key,
+                new Uint8Array(data)
+            );
+            return new TextDecoder().decode(descifrado);
+        } catch (e) {
+            console.warn('No se pudo descifrar la clave', e);
+            return null;
+        }
+    }
+
+    // ============================================================
+    // ✅ VALIDACIONES
+    // ============================================================
+    function validarDestino(num) {
+        if (!/^\d{8}$/.test(num)) {
+            mostrarMensaje("⚠️ El número debe tener exactamente 8 dígitos.");
+            return false;
+        }
+        return true;
+    }
+
+    function validarMonto(montoStr) {
+        if (!/^\d+(\.\d{1,2})?$/.test(montoStr)) {
+            mostrarMensaje("⚠️ Monto inválido. Usa solo números (ej: 500 o 500.50).");
+            return false;
+        }
+        const m = parseFloat(montoStr);
+        if (isNaN(m) || m <= 0) {
+            mostrarMensaje("⚠️ El monto debe ser mayor que 0.");
+            return false;
+        }
+        if (m > 100000) {
+            mostrarMensaje("⚠️ El monto excede el límite permitido (100 000 CUP).");
+            return false;
+        }
+        return true;
+    }
+
+    function validarClave(clave) {
+        if (!/^\d{4,8}$/.test(clave)) {
+            mostrarMensaje("⚠️ La clave debe tener entre 4 y 8 dígitos.");
+            return false;
+        }
+        return true;
+    }
+
+    // ============================================================
+    // 📋 HISTORIAL
+    // ============================================================
+    function obtenerHistorial() {
+        try {
+            return JSON.parse(localStorage.getItem('historialTransf') || '[]');
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function guardarHistorial(arr) {
+        localStorage.setItem('historialTransf', JSON.stringify(arr));
+        actualizarBadgeHistorial();
+    }
+
+    function actualizarBadgeHistorial() {
+        const badge = document.getElementById('badgeHistorial');
+        if (badge) badge.innerText = obtenerHistorial().length;
+    }
+
+    function formatearFecha(isoOrTs) {
+        try {
+            const d = new Date(isoOrTs);
+            return d.toLocaleString('es-ES', {
+                day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+        } catch { return isoOrTs; }
+    }
+
+    function abrirHistorial() {
+        document.getElementById('buscadorHistorial').value = ''; 
+        modoSeleccion = false;
+        seleccionados.clear();
+        document.getElementById('modalHistorialContent').classList.remove('modo-seleccion');
+        document.getElementById('btnModoSeleccion').classList.remove('activo');
+        document.getElementById('btnModoSeleccion').innerText = '☑️ Seleccionar';
+        document.getElementById('barraSeleccion').classList.remove('activa');
+        
+        filtrarHistorial();
+        document.getElementById('modalHistorial').classList.add('activo');
+    }
+
+    function toggleInfo() {
+        const section = document.getElementById('infoSection');
+        const icono = document.getElementById('iconoInfo');
+        section.classList.toggle('abierta');
+        
+        if (section.classList.contains('abierta')) {
+            icono.innerText = '▲';
+        } else {
+            icono.innerText = '▼';
+        }
+    }
+
+    function abrirModalPro() {
+        cerrarModalCompartir();
+        actualizarModalPro();
+        document.getElementById('modalPro').classList.add('activo');
+    }
+
+    function cerrarModalPro() {
+        document.getElementById('modalPro').classList.remove('activo');
+    }
+
+    function toggleModoSeleccion() {
+        modoSeleccion = !modoSeleccion;
+        const content = document.getElementById('modalHistorialContent');
+        const btn = document.getElementById('btnModoSeleccion');
+        const barra = document.getElementById('barraSeleccion');
+
+        if (modoSeleccion) {
+            content.classList.add('modo-seleccion');
+            btn.classList.add('activo');
+            btn.innerText = '❌ Cancelar';
+            actualizarBarraSeleccion();
+        } else {
+            content.classList.remove('modo-seleccion');
+            btn.classList.remove('activo');
+            btn.innerText = '☑️ Seleccionar';
+            seleccionados.clear();
+            barra.classList.remove('activa');
+            filtrarHistorial(); 
+        }
+    }
+
+    function toggleSeleccionItem(index, event) {
+        if (event) event.stopPropagation(); 
+        
+        if (seleccionados.has(index)) {
+            seleccionados.delete(index);
+        } else {
+            seleccionados.add(index);
+        }
+        actualizarBarraSeleccion();
+        
+        const items = document.querySelectorAll('.historial-item');
+        items.forEach((item, i) => {
+            const btn = item.querySelector('.historial-checkbox');
+            if (btn && btn.dataset.index == index) {
+                if (seleccionados.has(index)) {
+                    item.classList.add('seleccionado');
+                } else {
+                    item.classList.remove('seleccionado');
+                }
+            }
+        });
+    }
+
+    function actualizarBarraSeleccion() {
+        const barra = document.getElementById('barraSeleccion');
+        const txt = document.getElementById('txtSeleccion');
+        const count = seleccionados.size;
+
+        if (count > 0) {
+            barra.classList.add('activa');
+            txt.innerText = `${count} seleccionado${count > 1 ? 's' : ''}`;
+        } else {
+            barra.classList.remove('activa');
+        }
+    }
+
+    function generarTextoCompartir(items) {
+        let texto = `*📋 Historial de Transferencias - Transferencia Express*\n\n`;
+        
+        items.forEach((item, i) => {
+            const nombre = item.nombre || `***${(item.destino || '').slice(-4)}`;
+            texto += `*${i + 1}. ${nombre}*\n`;
+            texto += `📱 Destino: ${item.destino}\n`;
+            texto += `💰 Monto: ${item.monto} CUP\n`;
+            texto += `🕒 Fecha: ${formatearFecha(item.fecha)}\n`;
+            if (item.comprobante && item.comprobante !== 'Sin comprobante') {
+                texto += `🧾 Comprobante: ${item.comprobante}\n`;
+            }
+            texto += `------------------------\n`;
+        });
+
+        texto += `\n_Generado desde recargaspro.netlify.app Una app que puede ser personalizada o adaptable a sus necesidades desde cualquier parte del mundo por un pequeño costo adicional. Contáctenos 👇🤝\n`;
+        texto += `expressapplabs@gmail.com`;
+        return texto;
+    }
+
+    function abrirModalCompartir(tipo, idx = null) {
+        if (tipo === 'individual') {
+            const historial = obtenerHistorial();
+            if (!historial[idx]) return;
+            contextoCompartir = { tipo: 'individual', items: [historial[idx]], asunto: "Transferencia Individual" };
+        } else if (tipo === 'seleccion') {
+            const historial = obtenerHistorial();
+            const items = [];
+            seleccionados.forEach(i => {
+                if (historial[i]) items.push(historial[i]);
+            });
+            if (items.length === 0) {
+                mostrarMensaje("⚠️ No has seleccionado ninguna transferencia.");
+                return;
+            }
+            contextoCompartir = { tipo: 'seleccion', items: items, asunto: "Selección de Transferencias" };
+        }
+
+        document.getElementById('modalOpcionesCompartir').classList.add('activo');
+    }
+
+    function cerrarModalCompartir() {
+        document.getElementById('modalOpcionesCompartir').classList.remove('activo');
+        contextoCompartir = null;
+    }
+
+    function compartirPorCorreo() {
+        if (!contextoCompartir) return;
+
+        const texto = generarTextoCompartir(contextoCompartir.items);
+        const asuntoEnc = encodeURIComponent(`${contextoCompartir.asunto} - Transferencia Express`);
+        const cuerpoEnc = encodeURIComponent(texto);
+        
+        window.location.href = `mailto:?subject=${asuntoEnc}&body=${cuerpoEnc}`;
+        
+        cerrarModalCompartir();
+        
+        if (modoSeleccion) {
+            toggleModoSeleccion();
+        }
+        
+        mostrarMensaje("📧 Abriendo aplicación de correo...");
+    }
+
+    // ============================================================
+    // 🔎 BÚSQUEDA AMPLIADA DEL HISTORIAL
+    // ============================================================
+    function normalizarTexto(str) {
+        return String(str == null ? '' : str)
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function quitarSimbolos(str) {
+        return normalizarTexto(str).replace(/[^a-z0-9\s]/g, ' ');
+    }
+
+    function textoFechaBusqueda(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso);
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yyyy = d.getFullYear();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        return [
+            String(iso),
+            `${dd}/${mm}/${yyyy} ${hh}:${mi}`,
+            `${dd}-${mm}-${yyyy} ${hh}:${mi}`,
+            `${yyyy}-${mm}-${dd}`,
+            `${dd}/${mm}/${yyyy}`,
+            `${hh}:${mi}`,
+            `${dd}${mm}${yyyy}`,
+            `${hh}${mi}`
+        ].join(' ');
+    }
+
+    function textoBusquedaItem(item) {
+        const destino = item.destino || '';
+        const partes = [
+            item.nombre || '',
+            destino,
+            destino ? '+53' + destino : '',
+            destino ? '53' + destino : '',
+            item.comprobante || '',
+            'Sin comprobante',
+            String(item.monto == null ? '' : item.monto),
+            String(item.monto == null ? '' : item.monto) + ' CUP',
+            textoFechaBusqueda(item.fecha),
+            JSON.stringify(item)
+        ];
+        return normalizarTexto(partes.join(' '));
+    }
+
+    function textoBusquedaItemSinSimbolos(item) {
+        return quitarSimbolos(textoBusquedaItem(item));
+    }
+
+    function distanciaLevenshtein(a, b) {
+        const m = a.length, n = b.length;
+        if (m === 0) return n;
+        if (n === 0) return m;
+        const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+        for (let i = 0; i <= m; i++) dp[i][0] = i;
+        for (let j = 0; j <= n; j++) dp[0][j] = j;
+        for (let i = 1; i <= m; i++) {
+            for (let j = 1; j <= n; j++) {
+                const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                dp[i][j] = Math.min(
+                    dp[i - 1][j] + 1,
+                    dp[i][j - 1] + 1,
+                    dp[i - 1][j - 1] + cost
+                );
+            }
+        }
+        return dp[m][n];
+    }
+
+    function tokenCoincide(token, texto, textoSin, palabras) {
+        if (texto.includes(token) || textoSin.includes(token)) return true;
+        if (token.length < 4) return false;
+        for (const w of palabras) {
+            if (Math.abs(w.length - token.length) > 1) continue;
+            if (distanciaLevenshtein(w, token) <= 1) return true;
+        }
+        return false;
+    }
+
+    function itemCoincideBusqueda(item, consulta) {
+        const q = normalizarTexto(consulta).trim();
+        if (!q) return true;
+        const texto = textoBusquedaItem(item);
+        const textoSin = textoBusquedaItemSinSimbolos(item);
+        const qSin = quitarSimbolos(q).trim();
+        const tokens = Array.from(new Set(
+            [...q.split(/\s+/), ...qSin.split(/\s+/)].filter(Boolean)
+        ));
+        const palabras = Array.from(new Set(textoSin.split(/\s+/).filter(Boolean)));
+        for (const t of tokens) {
+            if (!tokenCoincide(t, texto, textoSin, palabras)) return false;
+        }
+        return true;
+    }
+
+    function filtrarHistorial() {
+        const lista = document.getElementById('historialLista');
+        const footer = document.getElementById('historialFooter');
+        const consulta = document.getElementById('buscadorHistorial').value.trim();
+        let historial = obtenerHistorial();
+
+        if (consulta !== '') {
+            historial = historial.filter(item => itemCoincideBusqueda(item, consulta));
+        }
+
+        ultimoFiltro = historial; 
+        lista.innerHTML = '';
+
+        if (historial.length === 0) {
+            lista.innerHTML = '<div class="historial-vacio">No se encontraron transferencias.</div>';
+            footer.style.display = 'none';
+            seleccionados.clear();
+            actualizarBarraSeleccion();
+        } else {
+            footer.style.display = 'flex';
+            
+            historial.forEach((item) => {
+                const indexReal = obtenerHistorial().findIndex(original => 
+                    original.fecha === item.fecha && original.destino === item.destino
+                );
+
+                const nombre = item.nombre || ('***' + (item.destino || '').slice(-4));
+                const comprobante = item.comprobante || 'Sin comprobante';
+                const isSelected = seleccionados.has(indexReal);
+                
+                const div = document.createElement('div');
+                div.className = `historial-item ${isSelected ? 'seleccionado' : ''}`;
+                div.innerHTML = `
+                    <input type="checkbox" class="historial-checkbox" 
+                           data-index="${indexReal}" 
+                           ${isSelected ? 'checked' : ''}
+                           onclick="toggleSeleccionItem(${indexReal}, event)">
+                    
+                    <div class="historial-item-top">
+                        <div class="historial-nombre">${escapeHTML(nombre)}</div>
+                        <div class="historial-monto">${escapeHTML(String(item.monto))} CUP</div>
+                    </div>
+                    <div class="historial-destino">📱 ${escapeHTML(item.destino || '')}</div>
+                    <div class="historial-fecha">🕒 ${escapeHTML(formatearFecha(item.fecha))}</div>
+                    <div class="historial-comprobante">${escapeHTML(comprobante)}</div>
+                    <div class="historial-acciones">
+                        <button class="btn-copiar-comp" onclick="copiarComprobante(${indexReal})">📋 Copiar</button>
+                        <button class="btn-compartir-item" onclick="abrirModalCompartir('individual', ${indexReal})">📤 Compartir</button>
+                        <button class="btn-borrar-item" onclick="borrarItemHistorial(${indexReal})">🗑️</button>
+                    </div>
+                `;
+                lista.appendChild(div);
+            });
+        }
+        
+        actualizarBarraSeleccion();
+    }
+
+    function cerrarHistorial() {
+        document.getElementById('modalHistorial').classList.remove('activo');
+        modoSeleccion = false;
+        seleccionados.clear();
+        document.getElementById('modalHistorialContent').classList.remove('modo-seleccion');
+        document.getElementById('btnModoSeleccion').classList.remove('activo');
+        document.getElementById('btnModoSeleccion').innerText = '☑️ Seleccionar';
+        document.getElementById('barraSeleccion').classList.remove('activa');
+    }
+
+    function copiarComprobante(idx) {
+        const historial = obtenerHistorial();
+        if (!historial[idx]) return;
+        const texto = historial[idx].comprobante || 'Sin comprobante';
+
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(texto)
+                .then(() => mostrarMensaje('✅ Comprobante copiado'))
+                .catch(() => copiarFallback(texto));
+        } else {
+            copiarFallback(texto);
+        }
+    }
+
+    function copiarFallback(texto) {
+        const ta = document.createElement('textarea');
+        ta.value = texto;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { 
+            document.execCommand('copy'); 
+            mostrarMensaje('✅ Copiado al portapapeles'); 
+        } catch (err) { 
+            mostrarMensaje('❌ No se pudo copiar'); 
+        }
+        document.body.removeChild(ta);
+    }
+
+    function borrarItemHistorial(idx) {
+        if (!confirm('¿Borrar esta entrada del historial?')) return;
+        const historial = obtenerHistorial();
+        historial.splice(idx, 1);
+        guardarHistorial(historial);
+        seleccionados.clear(); 
+        filtrarHistorial();
+        mostrarMensaje('🗑️ Entrada eliminada');
+    }
+
+    function vaciarHistorial() {
+        if (!confirm('¿Vaciar TODAS las transferencias del historial? Esta acción no se puede deshacer.')) return;
+        localStorage.removeItem('historialTransf');
+        actualizarBadgeHistorial();
+        seleccionados.clear();
+        filtrarHistorial();
+        mostrarMensaje('🗑️ Historial vaciado');
+    }
+
+    function escapeHTML(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    // ============================================================
+    // ⏳ COLA DE PENDIENTES (1 slot Free · múltiple Pro)
+    // ============================================================
+    function obtenerPendientes() {
+        try {
+            const arr = JSON.parse(localStorage.getItem('transferenciasPendientes') || '[]');
+            return Array.isArray(arr) ? arr : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function guardarPendientes(arr) {
+        localStorage.setItem('transferenciasPendientes', JSON.stringify(arr));
+        verificarPendientes();
+    }
+
+    function migrarPendientes() {
+        const oldKey = 'transferenciaPendiente';
+        const newKey = 'transferenciasPendientes';
+        const old = localStorage.getItem(oldKey);
+        if (old && !localStorage.getItem(newKey)) {
+            try {
+                const parsed = JSON.parse(old);
+                if (parsed && parsed.destino) {
+                    localStorage.setItem(newKey, JSON.stringify([parsed]));
+                    localStorage.removeItem(oldKey);
+                }
+            } catch (e) {}
+        }
+    }
+
+    function guardarEnCola(destino, clave, monto, nombre) {
+        const item = { destino, clave, monto, nombre: nombre || null, fecha: new Date().toISOString() };
+        let lista = obtenerPendientes();
+
+        if (requierePro()) {
+            lista.push(item);
+        } else {
+            lista = [item];
+        }
+
+        guardarPendientes(lista);
+        return item;
+    }
+
+    function verificarPendientes() {
+        const panel = document.getElementById('pendingPanel');
+        const lista = obtenerPendientes();
+        const listEl = document.getElementById('pendingList');
+
+        if (lista.length === 0) {
+            panel.style.display = 'none';
+            listEl.innerHTML = '';
+            return;
+        }
+
+        panel.style.display = 'block';
+        listEl.innerHTML = '';
+
+        const total = lista.length;
+
+        lista.forEach(function(p, idx) {
+            const etiqueta = p.nombre ? `${p.nombre} (${p.destino})` : p.destino;
+            const headerTexto = total === 1
+                ? '⚠️ Tienes 1 transferencia pendiente.'
+                : '⚠️ Transferencia pendiente (' + (idx + 1) + ' de ' + total + ')';
+
+            const div = document.createElement('div');
+            div.className = 'pending-item';
+            div.innerHTML =
+                '<button class="btn-pending-discard" onclick="descartarPendiente(' + idx + ')" title="Descartar" aria-label="Descartar">' +
+                    '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round">' +
+                        '<line x1="5" y1="5" x2="19" y2="19"></line>' +
+                        '<line x1="19" y1="5" x2="5" y2="19"></line>' +
+                    '</svg>' +
+                '</button>' +
+                '<div class="pending-item-header">' + headerTexto + '</div>' +
+                '<div class="pending-item-info">Para: ' + escapeHTML(etiqueta) +
+                '<br>Monto: ' + escapeHTML(String(p.monto)) + ' CUP</div>' +
+                '<div class="pending-item-actions">' +
+                    '<button class="btn-pending-retry" onclick="reintentarPendiente(' + idx + ')">Reintentar</button>' +
+                '</div>';
+            listEl.appendChild(div);
+        });
+    }
+
+    function reintentarPendiente(idx) {
+        if (procesandoTransferencia) return;
+
+        const lista = obtenerPendientes();
+        if (idx == null || !lista[idx]) {
+            mostrarMensaje('⚠️ No hay transferencia pendiente');
+            return;
+        }
+        const p = lista[idx];
+
+        procesandoTransferencia = true;
+        document.getElementById('btnTransferir').disabled = true;
+        document.getElementById('btnText').innerText = "Reintentando...";
+
+        document.getElementById('destino').value = p.destino;
+        document.getElementById('clave').value = p.clave;
+        document.getElementById('monto').value = p.monto;
+
+        if (p.nombre) {
+            document.getElementById('nombreContacto').value = p.nombre;
+            document.getElementById('nombreContactoContainer').style.display = 'block';
+        } else {
+            document.getElementById('nombreContacto').value = "";
+            document.getElementById('nombreContactoContainer').style.display = 'none';
+        }
+
+        datosTransferenciaActual = p;
+        ejecutarLlamada(p.destino, p.clave, p.monto);
+    }
+
+    function descartarPendiente(idx) {
+        const lista = obtenerPendientes();
+        if (idx == null || !lista[idx]) return;
+        const p = lista[idx];
+        const etiqueta = p.nombre ? `${p.nombre} (${p.destino})` : p.destino;
+        if (!confirm('¿Descartar transferencia pendiente para ' + etiqueta + ' por ' + p.monto + ' CUP?')) return;
+        lista.splice(idx, 1);
+        guardarPendientes(lista);
+        mostrarMensaje("🗑️ Transferencia pendiente descartada.");
+    }
+
+    // ============================================================
+    // 👥 CONTACTOS
+    // ============================================================
+    function abrirAgenda() {
+        if ('contacts' in navigator && 'ContactsManager' in window) {
+            navigator.contacts.select(['name', 'tel'], { multiple: false })
+                .then(contacts => {
+                    if (contacts.length > 0 && contacts[0].tel) {
+                        let num = contacts[0].tel[0].replace(/[\s\-\(\)]/g, '');
+                        if (num.startsWith('+53')) num = num.substring(3);
+                        else if (num.startsWith('53') && num.length > 8) num = num.substring(2);
+                        
+                        document.getElementById('destino').value = num;
+                        
+                        if (contacts[0].name && contacts[0].name.length > 0) {
+                            document.getElementById('nombreContacto').value = contacts[0].name[0];
+                            document.getElementById('nombreContactoContainer').style.display = 'block';
+                        } else {
+                            document.getElementById('nombreContactoContainer').style.display = 'none';
+                        }
+                        
+                        mostrarMensaje("Contacto seleccionado");
+                    }
+                }).catch(err => mostrarMensaje("Error al acceder a contactos."));
+        } else {
+            mostrarMensaje("Usa Chrome e instala la app para leer contactos.");
+        }
+    }
+
+    function setMonto(val) { document.getElementById('monto').value = val; }
+
+    // ============================================================
+    // 💸 FLUJO DE TRANSFERENCIA
+    // ============================================================
+    async function generarCodigo() {
+        if (procesandoTransferencia) return;
+
+        let destino = document.getElementById('destino').value.trim();
+        let clave = document.getElementById('clave').value.trim();
+        let monto = document.getElementById('monto').value.trim();
+        let guardar = document.getElementById('guardarClave').checked;
+
+        if (!destino || !clave || !monto) {
+            mostrarMensaje("⚠️ Faltan datos. Revisa número, clave y monto.");
+            return;
+        }
+        if (!validarDestino(destino)) return;
+        if (!validarClave(clave)) return;
+        if (!validarMonto(monto)) return;
+
+        if (!requierePro() && obtenerPendientes().length > 0) {
+            mostrarMensaje("⚠️ Tienes una pendiente. Resuélvela o activa Pro para cola.");
+            return;
+        }
+
+        procesandoTransferencia = true;
+
+        if (guardar) {
+            const cifrada = await cifrarClave(clave);
+            if (cifrada) {
+                localStorage.setItem('claveTransfCifrada', cifrada);
+            } else {
+                mostrarMensaje("⚠️ Tu navegador no permite cifrar. Clave no guardada.");
+            }
+        } else {
+            localStorage.removeItem('claveTransfCifrada');
+        }
+
+        let nombreActual = document.getElementById('nombreContacto').value || null;
+        datosTransferenciaActual = guardarEnCola(destino, clave, monto, nombreActual);
+
+        let btn = document.getElementById('btnTransferir');
+        let btnText = document.getElementById('btnText');
+        btn.disabled = true;
+        btnText.innerText = "Procesando...";
+
+        ejecutarLlamada(destino, clave, monto);
+    }
+
+    function ejecutarLlamada(destino, clave, monto) {
+        const opcion = obtenerOpcionCopia();
+
+        let codigoDial;
+        let codigoCopiar = null;
+
+        if (opcion === 'completo' || opcion === 'nada') {
+            codigoDial = `*234*1*${destino}*${clave}*${monto}#`;
+        } else {
+            codigoDial = `*234*1*${destino}**${monto}#`;
+        }
+
+        if (opcion === 'seguro' || opcion === 'completo') {
+            codigoCopiar = codigoDial;
+        }
+
+        if (codigoCopiar) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(codigoCopiar).catch(err => console.log('Error al copiar'));
+            } else {
+                let textArea = document.createElement("textarea");
+                textArea.value = codigoCopiar;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try { document.execCommand('copy'); } catch (e) {}
+                document.body.removeChild(textArea);
+            }
+        }
+
+        const alVolver = () => {
+            document.getElementById('modalConfirmar').classList.add('activo');
+            document.removeEventListener('visibilitychange', alVolver);
+        };
+
+        document.addEventListener('visibilitychange', alVolver, { once: true });
+
+        setTimeout(() => {
+            window.location.href = "tel:" + encodeURIComponent(codigoDial);
+
+            setTimeout(() => {
+                if(document.visibilityState === 'visible') {
+                    procesandoTransferencia = false;
+                    let btn = document.getElementById('btnTransferir');
+                    let btnText = document.getElementById('btnText');
+                    btn.disabled = false;
+                    btnText.innerText = "Transferir";
+                    mostrarMensaje("⚠️ No se pudo abrir el marcador. Transferencia en cola.");
+                }
+            }, 10000);
+        }, 100);
+    }
+
+    function cerrarModalConfirmar() {
+        document.getElementById('modalConfirmar').classList.remove('activo');
+        document.getElementById('comprobante').value = ""; 
+        
+        procesandoTransferencia = false;
+        let btn = document.getElementById('btnTransferir');
+        let btnText = document.getElementById('btnText');
+        btn.disabled = false;
+        btnText.innerText = "Transferir";
+    }
+
+    function resolverTransferencia(seCompleto) {
+        if (!datosTransferenciaActual) {
+            document.getElementById('modalConfirmar').classList.remove('activo');
+            mostrarMensaje("⚠️ No hay datos de transferencia activos.");
+            return;
+        }
+
+        let comprobante = document.getElementById('comprobante').value.trim();
+        document.getElementById('modalConfirmar').classList.remove('activo');
+        document.getElementById('comprobante').value = "";
+
+        if (seCompleto) {
+            let historial = obtenerHistorial();
+            historial.unshift({
+                destino: datosTransferenciaActual.destino,
+                nombre: datosTransferenciaActual.nombre,
+                monto: datosTransferenciaActual.monto,
+                fecha: new Date().toISOString(),
+                comprobante: comprobante || "Sin comprobante"
+            });
+            guardarHistorial(historial);
+
+            const lista = obtenerPendientes();
+            const restantes = lista.filter(p => p.fecha !== datosTransferenciaActual.fecha);
+            guardarPendientes(restantes);
+
+            mostrarMensaje("✅ Transferencia guardada en el historial");
+            actualizarBadgeHistorial();
+        } else {
+            mostrarMensaje("⚠️ Transferencia mantenida en pendientes.");
+        }
+
+        procesandoTransferencia = false;
+        let btn = document.getElementById('btnTransferir');
+        let btnText = document.getElementById('btnText');
+        btn.disabled = false;
+        btnText.innerText = "Transferir";
+    }
+
+    // ============================================================
+    // 🚀 INICIALIZACIÓN
+    // ============================================================
+    window.onload = async function() {
+        migrarPendientes();
+        verificarBienvenida();
+        actualizarUIPro();
+
+        setInterval(actualizarAvisoVencimientoPro, 60 * 60 * 1000);
+
+        let claveCifrada = localStorage.getItem('claveTransfCifrada');
+        if (claveCifrada) {
+            let clavePlana = await descifrarClave(claveCifrada);
+            if (clavePlana) {
+                document.getElementById('clave').value = clavePlana;
+                document.getElementById('guardarClave').checked = true;
+            } else {
+                localStorage.removeItem('claveTransfCifrada');
+            }
+        }
+        verificarPendientes();
+        actualizarBadgeHistorial();
+    };
+
+    // ============================================================
+    // 🎧 EVENTOS GLOBALES
+    // ============================================================
+    document.getElementById('destino').addEventListener('input', function() {
+        document.getElementById('nombreContacto').value = "";
+        document.getElementById('nombreContactoContainer').style.display = 'none';
+    });
+
+    document.getElementById('modalConfirmar').addEventListener('click', function(e) {
+        if (e.target.id === 'modalConfirmar') {
+            resolverTransferencia(false);
+        }
+    });
+
+    document.getElementById('modalHistorial').addEventListener('click', function(e) {
+        if (e.target.id === 'modalHistorial') cerrarHistorial();
+    });
+
+    document.getElementById('modalOpcionesCompartir').addEventListener('click', function(e) {
+        if (e.target.id === 'modalOpcionesCompartir') cerrarModalCompartir();
+    });
+
+    document.getElementById('modalPro').addEventListener('click', function(e) {
+        if (e.target.id === 'modalPro') cerrarModalPro();
+    });
+    </script>
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js')
+            .then(reg => {
+              console.log('Service Worker registrado');
+              reg.update(); 
+            })
+            .catch(err => console.log('Error al registrar el SW', err));
+        });
+      }
+    </script>
+</body>
+</html>

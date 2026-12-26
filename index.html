@@ -1369,28 +1369,34 @@
         }
     }
 
-    async function canjearCodigoPro(codigo) {
-        try {
-            const resp = await fetch('/.netlify/functions/redeem', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ codigo })
-            });
-            if (resp.status === 404) {
-                return { ok: false, error: 'La activación con código requiere que la app esté desplegada en Netlify (con Functions). En local no está disponible.' };
-            }
-            if (!resp.ok) {
-                let txt = '';
-                try { txt = await resp.text(); } catch (e) {}
-                return { ok: false, error: 'Error del servidor (' + resp.status + '): ' + txt };
-            }
-            const data = await resp.json();
-            if (!data.ok) return { ok: false, error: data.error || 'Código no válido' };
-            return { ok: true, licencia: data.licencia };
-        } catch (e) {
-            return { ok: false, error: 'sin_conexion' };
-        }
+    function obtenerDeviceId() {
+    let id = localStorage.getItem('transfDeviceId');
+    if (!id) {
+        id = (crypto.randomUUID ? crypto.randomUUID() : 'dev-' + Date.now() + '-' + Math.random().toString(36).slice(2));
+        localStorage.setItem('transfDeviceId', id);
     }
+    return id;
+}
+
+async function canjearCodigoPro(codigo) {
+    try {
+        const resp = await fetch('/.netlify/functions/redeem', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ codigo, deviceId: obtenerDeviceId() })
+        });
+        if (resp.status === 404) {
+            return { ok: false, error: 'La activación con código requiere Netlify Functions.' };
+        }
+        const data = await resp.json().catch(() => null);
+        if (!resp.ok || !data || !data.ok) {
+            return { ok: false, error: (data && data.error) || 'Código no válido' };
+        }
+        return { ok: true, licencia: data.licencia };
+    } catch (e) {
+        return { ok: false, error: 'sin_conexion' };
+    }
+}
 
     function activarLicenciaPro(plan, serial, codigo) {
         const now = Date.now();

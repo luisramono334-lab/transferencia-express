@@ -32,9 +32,15 @@ exports.handler = async (event) => {
   }
 
   const codigo = String(body.codigo || '').trim().toUpperCase().replace(/\s+/g, '');
+  const deviceId = String(body.deviceId || '').trim().slice(0, 80);
+
   const match = codigo.match(/^TE-(T|V)-([A-Z0-9]{6})-([0-9A-F]{8})$/);
   if (!match) {
     return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Formato inválido' }) };
+  }
+
+  if (!deviceId) {
+    return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Falta identificador del dispositivo' }) };
   }
 
   const planCode = match[1];
@@ -58,11 +64,20 @@ exports.handler = async (event) => {
       const now = Date.now();
       const plan = planCode === 'T' ? 'trimestral' : 'vida';
       const expiresAt = plan === 'trimestral' ? now + PRO_DURACION_TRIMESTRAL_MS : null;
-      lic = { plan, serial, activatedAt: now, expiresAt, codigo };
+      lic = { plan, serial, activatedAt: now, expiresAt, codigo, deviceId };
       await store.set(serial, JSON.stringify(lic));
+    } else {
+      if (lic.deviceId && lic.deviceId !== deviceId) {
+        return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Este código ya está activado en otro dispositivo' }) };
+      }
+      if (!lic.deviceId) {
+        lic.deviceId = deviceId;
+        await store.set(serial, JSON.stringify(lic));
+      }
     }
 
-    return { statusCode: 200, headers, body: JSON.stringify({ ok: true, licencia: lic }) };
+    const { deviceId: _dev, ...licenciaPublica } = lic;
+    return { statusCode: 200, headers, body: JSON.stringify({ ok: true, licencia: licenciaPublica }) };
   } catch (e) {
     return { statusCode: 500, headers, body: JSON.stringify({ ok: false, error: 'Error interno: ' + e.message }) };
   }

@@ -1369,21 +1369,33 @@
         }
     }
 
-    function obtenerDeviceId() {
-    let id = localStorage.getItem('transfDeviceId');
-    if (!id) {
-        id = (crypto.randomUUID ? crypto.randomUUID() : 'dev-' + Date.now() + '-' + Math.random().toString(36).slice(2));
-        localStorage.setItem('transfDeviceId', id);
+    async function obtenerDeviceId() {
+    const partes = [
+        navigator.userAgent || '',
+        navigator.platform || '',
+        navigator.language || '',
+        screen.width + 'x' + screen.height + 'x' + screen.colorDepth,
+        new Date().getTimezoneOffset(),
+        navigator.hardwareConcurrency || 0,
+        navigator.deviceMemory || 0
+    ].join('|');
+    try {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(partes));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
+    } catch (e) {
+        let h = 0;
+        for (let i = 0; i < partes.length; i++) { h = ((h << 5) - h) + partes.charCodeAt(i); h |= 0; }
+        return 'fp-' + Math.abs(h);
     }
-    return id;
 }
 
 async function canjearCodigoPro(codigo) {
     try {
+        const deviceId = await obtenerDeviceId();
         const resp = await fetch('/.netlify/functions/redeem', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ codigo, deviceId: obtenerDeviceId() })
+            body: JSON.stringify({ codigo, deviceId })
         });
         if (resp.status === 404) {
             return { ok: false, error: 'La activación con código requiere Netlify Functions.' };
@@ -1397,7 +1409,6 @@ async function canjearCodigoPro(codigo) {
         return { ok: false, error: 'sin_conexion' };
     }
 }
-
     function activarLicenciaPro(plan, serial, codigo) {
         const now = Date.now();
         const expiresAt = plan === 'trimestral' ? now + PRO_DURACION_TRIMESTRAL_MS : null;

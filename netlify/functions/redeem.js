@@ -1,5 +1,5 @@
-const crypto = require('crypto');
-const { getStore } = require('@netlify/blobs');
+import { getStore } from "@netlify/blobs";
+import crypto from "crypto";
 
 const PRO_SECRET_OBF = 'VFgtRVhQUkVTUy1QUk8tMjAyNi1TRUNSRVQ=';
 const PRO_DURACION_TRIMESTRAL_MS = 90 * 24 * 60 * 60 * 1000;
@@ -9,26 +9,21 @@ function getSecret() {
 }
 
 function hmacShort8(payload) {
-  return crypto
-    .createHmac('sha256', getSecret())
-    .update(payload)
-    .digest('hex')
-    .slice(0, 8)
-    .toUpperCase();
+  return crypto.createHmac('sha256', getSecret()).update(payload).digest('hex').slice(0, 8).toUpperCase();
 }
 
-exports.handler = async (event) => {
+export default async (req, context) => {
   const headers = { 'content-type': 'application/json' };
 
-  if (event.httpMethod !== 'POST') {
-    return { statusCode: 405, headers, body: JSON.stringify({ ok: false, error: 'Method Not Allowed' }) };
+  if (req.method !== 'POST') {
+    return new Response(JSON.stringify({ ok: false, error: 'Method Not Allowed' }), { status: 405, headers });
   }
 
-  let body = {};
+  let body;
   try {
-    body = JSON.parse(event.body || '{}');
+    body = await req.json();
   } catch (e) {
-    return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'JSON inválido' }) };
+    return new Response(JSON.stringify({ ok: false, error: 'JSON inválido' }), { status: 400, headers });
   }
 
   const codigo = String(body.codigo || '').trim().toUpperCase().replace(/\s+/g, '');
@@ -36,11 +31,10 @@ exports.handler = async (event) => {
 
   const match = codigo.match(/^TE-(T|V)-([A-Z0-9]{6})-([0-9A-F]{8})$/);
   if (!match) {
-    return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Formato inválido' }) };
+    return new Response(JSON.stringify({ ok: false, error: 'Formato inválido' }), { status: 400, headers });
   }
-
   if (!deviceId) {
-    return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Falta identificador del dispositivo' }) };
+    return new Response(JSON.stringify({ ok: false, error: 'Falta identificador del dispositivo' }), { status: 400, headers });
   }
 
   const planCode = match[1];
@@ -49,7 +43,7 @@ exports.handler = async (event) => {
   const payload = `TE-${planCode}-${serial}`;
 
   if (sig !== hmacShort8(payload)) {
-    return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Código incorrecto o alterado' }) };
+    return new Response(JSON.stringify({ ok: false, error: 'Código incorrecto o alterado' }), { status: 400, headers });
   }
 
   try {
@@ -68,7 +62,7 @@ exports.handler = async (event) => {
       await store.set(serial, JSON.stringify(lic));
     } else {
       if (lic.deviceId && lic.deviceId !== deviceId) {
-        return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Este código ya está activado en otro dispositivo' }) };
+        return new Response(JSON.stringify({ ok: false, error: 'Este código ya está activado en otro dispositivo' }), { status: 403, headers });
       }
       if (!lic.deviceId) {
         lic.deviceId = deviceId;
@@ -77,8 +71,8 @@ exports.handler = async (event) => {
     }
 
     const { deviceId: _dev, ...licenciaPublica } = lic;
-    return { statusCode: 200, headers, body: JSON.stringify({ ok: true, licencia: licenciaPublica }) };
+    return new Response(JSON.stringify({ ok: true, licencia: licenciaPublica }), { status: 200, headers });
   } catch (e) {
-    return { statusCode: 500, headers, body: JSON.stringify({ ok: false, error: 'Error interno: ' + e.message }) };
+    return new Response(JSON.stringify({ ok: false, error: 'Error interno: ' + e.message }), { status: 500, headers });
   }
 };

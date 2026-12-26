@@ -2353,18 +2353,13 @@ async function canjearCodigoPro(codigo) {
             const div = document.createElement('div');
             div.className = 'pending-item';
             div.innerHTML =
-                '<button class="btn-pending-discard" onclick="descartarPendiente(' + idx + ')" title="Descartar" aria-label="Descartar">' +
-                    '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round">' +
-                        '<line x1="5" y1="5" x2="19" y2="19"></line>' +
-                        '<line x1="19" y1="5" x2="5" y2="19"></line>' +
-                    '</svg>' +
-                '</button>' +
-                '<div class="pending-item-header">' + headerTexto + '</div>' +
-                '<div class="pending-item-info">Para: ' + escapeHTML(etiqueta) +
-                '<br>Monto: ' + escapeHTML(String(p.monto)) + ' CUP</div>' +
-                '<div class="pending-item-actions">' +
-                    '<button class="btn-pending-retry" onclick="reintentarPendiente(' + idx + ')">Reintentar</button>' +
-                '</div>';
+    '<button class="btn-pending-discard" onclick="descartarPendiente(' + idx + ')" title="Descartar" aria-label="Descartar">✕</button>' +
+    '<div class="pending-item-header">' + headerTexto + '</div>' +
+    '<div class="pending-item-info">Para: ' + escapeHTML(etiqueta) +
+    '<br>Monto: ' + escapeHTML(String(p.monto)) + ' CUP</div>' +
+    '<div class="pending-item-actions">' +
+        '<button class="btn-pending-retry" onclick="reintentarPendiente(' + idx + ')">Reintentar</button>' +
+    '</div>';
             listEl.appendChild(div);
         });
     }

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transferencia Express</title>
+    <title>Recargas Pro</title>
     <style>
         :root { 
             --bg: #000; 
@@ -276,21 +276,21 @@
         .pending-item-actions .btn-pending-retry:active { transform: scale(0.97); }
 
         .btn-pending-discard {
-    position: absolute;
-    top: 5px;
-    right: 5px;
-    background: transparent;
-    border: none;
-    color: #ffd700;
-    font-size: 20px;
-    font-weight: bold;
-    cursor: pointer;
-    line-height: 1;
-    padding: 2px 4px;
-    box-shadow: none;
-    -webkit-appearance: none;
-    appearance: none;
-}
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: transparent;
+            border: none;
+            color: #ffd700;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+            padding: 2px 4px;
+            box-shadow: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
 
         #pendingList {
             max-height: 260px;
@@ -408,7 +408,6 @@
             color: white;
         }
 
-        /* ===== AVISO VENCIMIENTO PRO ===== */
         .pro-expiry-warning {
             display: none;
             background: linear-gradient(180deg, #3e2723 0%, #1a0f0c 100%);
@@ -423,7 +422,6 @@
         }
         .pro-expiry-warning strong { color: #fff; }
 
-        /* ===== BOTÓN HISTORIAL ===== */
         .btn-historial {
             width: 100%;
             padding: 12px;
@@ -1055,19 +1053,20 @@
             box-shadow: inset 0 1px 2px rgba(255,255,255,0.5), 0 2px 5px rgba(0,0,0,0.8);
         }
         .btn-bienvenida-ok:active { transform: scale(0.97); }
+
         .btn-cerrar-x-pro {
-    position: absolute;
-    top: 5px;
-    right: 5px;
-    background: transparent;
-    border: none;
-    color: #ffd700;
-    font-size: 20px;
-    font-weight: bold;
-    cursor: pointer;
-    line-height: 1;
-    padding: 2px 4px;
-}
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: transparent;
+            border: none;
+            color: #ffd700;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+            padding: 2px 4px;
+        }
     </style>
 
     <link rel="manifest" href="manifest.json">
@@ -1083,7 +1082,7 @@
     </button>
 
     <div class="card">
-        <h2>Transferencia Express <span id="proBadgeHeader" class="pro-header-badge" style="display:none;">PRO</span></h2>
+        <h2>Recargas Pro <span id="proBadgeHeader" class="pro-header-badge" style="display:none;">PRO</span></h2>
 
         <div id="proExpiryWarning" class="pro-expiry-warning" style="display:none;"></div>
 
@@ -1106,7 +1105,7 @@
         <div class="separator"></div>
 
         <label>Número de Destino (sin +53)</label>
-        <input type="tel" id="destino" placeholder="Ej: 51700100" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="tel">
+        <input type="text" id="destino" placeholder="Ej: 51700100" inputmode="numeric" maxlength="250" autocomplete="tel" oninput="limpiarDestinoAuto()" onpaste="setTimeout(limpiarDestinoAuto, 50)">
 
         <label>Tu Clave de Transferencia</label>
         <input type="password" id="clave" placeholder="Ej: 1234" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off">
@@ -1141,8 +1140,11 @@
                 <span id="iconoInfo">▼</span>
             </div>
             <div class="info-content">
-                <p><strong>Protege tu contraseña:</strong> Al transferir, la app copia el código al portapapeles para que puedas usarlo si la red falla.</p>
-                <p>En la versión gratuita, por tu seguridad, <strong>NO se copia tu contraseña al portapapeles</strong>. Si el marcador falla, solo tendrás que pegar y escribirla a mano entre los asteriscos (* *).</p>
+                <p><strong>Contraseña Protegida:</strong> Al transferir, la app copia el código al portapapeles para que puedas pegar y usarlo si la red falla.</p>
+                <p>En la versión gratuita, por tu seguridad, <strong>NO se copia tu contraseña al portapapeles</strong>.Tendrás que escribirla a mano entre los asteriscos (* *)
+Ejemplo: *234*1*51700100*CONTRASEÑA*360#</p>
+<p> <a href="mailto:expressapplabs@gmail.com" style="color:var(--primary);"><strong>expressapplabs@gmail.com</strong></a> atiende dudas,solicitudes,sugerencias.
+Además ofrese mini cursos en pdf si quieres aprender a realizar aplicaciones como éstas.</p>
                 
                 <div class="opciones-copia">
                     <div class="btn-opcion" id="opcionCopiaSeguro" onclick="seleccionarOpcionCopia('seguro')">
@@ -1311,6 +1313,22 @@
         </div>
     </div>
 
+    <div class="modal-overlay" id="modalElegirNumero">
+        <div class="modal-confirmar" style="max-width: 340px;">
+            <div class="confirmar-titulo">
+                <span>📱</span>
+                <span>Selecciona un número</span>
+            </div>
+            <div class="confirmar-mensaje">
+                Se encontraron varios números posibles en el texto.
+            </div>
+            <div id="listaNumerosElegir" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;"></div>
+            <div class="confirmar-botones">
+                <button class="btn-conf-no" onclick="cerrarModalElegirNumero()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
     <div id="toast" role="status" aria-live="polite">Mensaje</div>
 
     <script>
@@ -1331,7 +1349,7 @@
     }
 
     // ============================================================
-    // 👑 SISTEMA DE LICENCIAS PRO (validación offline con HMAC)
+    // 👑 SISTEMA DE LICENCIAS PRO
     // ============================================================
     const PRO_SECRET_OBF = 'VFgtRVhQUkVTUy1QUk8tMjAyNi1TRUNSRVQ=';
     const PRO_DURACION_TRIMESTRAL_MS = 90 * 24 * 60 * 60 * 1000;
@@ -1380,45 +1398,46 @@
     }
 
     async function obtenerDeviceId() {
-    const partes = [
-        navigator.userAgent || '',
-        navigator.platform || '',
-        navigator.language || '',
-        screen.width + 'x' + screen.height + 'x' + screen.colorDepth,
-        new Date().getTimezoneOffset(),
-        navigator.hardwareConcurrency || 0,
-        navigator.deviceMemory || 0
-    ].join('|');
-    try {
-        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(partes));
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
-    } catch (e) {
-        let h = 0;
-        for (let i = 0; i < partes.length; i++) { h = ((h << 5) - h) + partes.charCodeAt(i); h |= 0; }
-        return 'fp-' + Math.abs(h);
+        const partes = [
+            navigator.userAgent || '',
+            navigator.platform || '',
+            navigator.language || '',
+            screen.width + 'x' + screen.height + 'x' + screen.colorDepth,
+            new Date().getTimezoneOffset(),
+            navigator.hardwareConcurrency || 0,
+            navigator.deviceMemory || 0
+        ].join('|');
+        try {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(partes));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
+        } catch (e) {
+            let h = 0;
+            for (let i = 0; i < partes.length; i++) { h = ((h << 5) - h) + partes.charCodeAt(i); h |= 0; }
+            return 'fp-' + Math.abs(h);
+        }
     }
-}
 
-async function canjearCodigoPro(codigo) {
-    try {
-        const deviceId = await obtenerDeviceId();
-        const resp = await fetch('/.netlify/functions/redeem', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ codigo, deviceId })
-        });
-        if (resp.status === 404) {
-            return { ok: false, error: 'La activación con código requiere Netlify Functions.' };
+    async function canjearCodigoPro(codigo) {
+        try {
+            const deviceId = await obtenerDeviceId();
+            const resp = await fetch('/.netlify/functions/redeem', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ codigo, deviceId })
+            });
+            if (resp.status === 404) {
+                return { ok: false, error: 'La activación con código requiere Netlify Functions.' };
+            }
+            const data = await resp.json().catch(() => null);
+            if (!resp.ok || !data || !data.ok) {
+                return { ok: false, error: (data && data.error) || 'Código no válido' };
+            }
+            return { ok: true, licencia: data.licencia };
+        } catch (e) {
+            return { ok: false, error: 'sin_conexion' };
         }
-        const data = await resp.json().catch(() => null);
-        if (!resp.ok || !data || !data.ok) {
-            return { ok: false, error: (data && data.error) || 'Código no válido' };
-        }
-        return { ok: true, licencia: data.licencia };
-    } catch (e) {
-        return { ok: false, error: 'sin_conexion' };
     }
-}
+
     function activarLicenciaPro(plan, serial, codigo) {
         const now = Date.now();
         const expiresAt = plan === 'trimestral' ? now + PRO_DURACION_TRIMESTRAL_MS : null;
@@ -1564,10 +1583,10 @@ async function canjearCodigoPro(codigo) {
 
     function comprarPlan(plan) {
         const planNombre = plan === 'trimestral' ? 'Trimestral (100 CUP · 90 días)' : 'De por vida (1000 CUP)';
-        const asunto = encodeURIComponent('Compra Pro ' + planNombre + ' - Transferencia Express');
+        const asunto = encodeURIComponent('Compra Pro ' + planNombre + ' - Recargas Pro');
         const cuerpo = encodeURIComponent(
             'Hola,\n\n' +
-            'Quiero comprar la Versión Pro de Transferencia Express.\n\n' +
+            'Quiero comprar la Versión Pro de Recargas Pro.\n\n' +
             'Plan: ' + planNombre + '\n\n' +
             'Por favor envíenme las instrucciones de pago.\n\n' +
             'Gracias.'
@@ -1639,7 +1658,7 @@ async function canjearCodigoPro(codigo) {
     }
 
     // ============================================================
-    // 📋 OPCIONES DE COPIA (Pro: completo / nada · Free: seguro)
+    // 📋 OPCIONES DE COPIA
     // ============================================================
     function obtenerOpcionCopia() {
         if (!requierePro()) return 'seguro';
@@ -1681,7 +1700,7 @@ async function canjearCodigoPro(codigo) {
     }
 
     // ============================================================
-    // 📤 COMPARTIR PRO (WhatsApp / Telegram / SMS)
+    // 📤 COMPARTIR PRO
     // ============================================================
     function compartirPro(plataforma) {
         if (!requierePro()) {
@@ -1722,7 +1741,7 @@ async function canjearCodigoPro(codigo) {
     }
 
     // ============================================================
-    // 👋 BIENVENIDA OBLIGATORIA
+    // 👋 BIENVENIDA
     // ============================================================
     function verificarBienvenida() {
         if (!localStorage.getItem('bienvenidaVista')) {
@@ -1990,7 +2009,7 @@ async function canjearCodigoPro(codigo) {
     }
 
     function generarTextoCompartir(items) {
-        let texto = `*📋 Historial de Transferencias - Transferencia Express*\n\n`;
+        let texto = `*📋 Historial de Transferencias - Recargas Pro*\n\n`;
         
         items.forEach((item, i) => {
             const nombre = item.nombre || `***${(item.destino || '').slice(-4)}`;
@@ -2039,7 +2058,7 @@ async function canjearCodigoPro(codigo) {
         if (!contextoCompartir) return;
 
         const texto = generarTextoCompartir(contextoCompartir.items);
-        const asuntoEnc = encodeURIComponent(`${contextoCompartir.asunto} - Transferencia Express`);
+        const asuntoEnc = encodeURIComponent(`${contextoCompartir.asunto} - Recargas Pro`);
         const cuerpoEnc = encodeURIComponent(texto);
         
         window.location.href = `mailto:?subject=${asuntoEnc}&body=${cuerpoEnc}`;
@@ -2283,7 +2302,7 @@ async function canjearCodigoPro(codigo) {
     }
 
     // ============================================================
-    // ⏳ COLA DE PENDIENTES (1 slot Free · múltiple Pro)
+    // ⏳ COLA DE PENDIENTES
     // ============================================================
     function obtenerPendientes() {
         try {
@@ -2353,13 +2372,13 @@ async function canjearCodigoPro(codigo) {
             const div = document.createElement('div');
             div.className = 'pending-item';
             div.innerHTML =
-    '<button class="btn-pending-discard" onclick="descartarPendiente(' + idx + ')" title="Descartar" aria-label="Descartar">✕</button>' +
-    '<div class="pending-item-header">' + headerTexto + '</div>' +
-    '<div class="pending-item-info">Para: ' + escapeHTML(etiqueta) +
-    '<br>Monto: ' + escapeHTML(String(p.monto)) + ' CUP</div>' +
-    '<div class="pending-item-actions">' +
-        '<button class="btn-pending-retry" onclick="reintentarPendiente(' + idx + ')">Reintentar</button>' +
-    '</div>';
+                '<button class="btn-pending-discard" onclick="descartarPendiente(' + idx + ')" title="Descartar" aria-label="Descartar">✕</button>' +
+                '<div class="pending-item-header">' + headerTexto + '</div>' +
+                '<div class="pending-item-info">Para: ' + escapeHTML(etiqueta) +
+                '<br>Monto: ' + escapeHTML(String(p.monto)) + ' CUP</div>' +
+                '<div class="pending-item-actions">' +
+                    '<button class="btn-pending-retry" onclick="reintentarPendiente(' + idx + ')">Reintentar</button>' +
+                '</div>';
             listEl.appendChild(div);
         });
     }
@@ -2435,6 +2454,84 @@ async function canjearCodigoPro(codigo) {
     }
 
     function setMonto(val) { document.getElementById('monto').value = val; }
+
+    // ============================================================
+    // 🔎 DETECCIÓN INTELIGENTE DE NÚMEROS
+    // ============================================================
+    function extraerCandidatosNumero(texto) {
+        const candidatos = [];
+        const regex = /(?<!\d)(?:53)?(\d{8})(?!\d)/g;
+        let match;
+        while ((match = regex.exec(texto)) !== null) {
+            const num = match[1];
+            if (num.startsWith('5') && !candidatos.includes(num)) {
+                candidatos.push(num);
+            }
+        }
+        return candidatos;
+    }
+
+    function priorizarPorPalabras(texto, candidatos) {
+        if (candidatos.length <= 1) return candidatos;
+        const palabras = ['+53', '53', 'al', 'aqui', 'aquí', 'este', 'éste', 'numero', 'número', 'a'];
+        const textoLower = texto.toLowerCase();
+        for (const p of palabras) {
+            const idx = textoLower.lastIndexOf(p);
+            if (idx !== -1) {
+                const sub = texto.slice(idx);
+                const preferido = candidatos.find(c => sub.includes(c));
+                if (preferido) return [preferido, ...candidatos.filter(c => c !== preferido)];
+            }
+        }
+        return candidatos;
+    }
+
+    function limpiarDestinoAuto() {
+        const input = document.getElementById('destino');
+        const texto = input.value;
+        if (!texto.trim()) return;
+
+        let candidatos = extraerCandidatosNumero(texto);
+        candidatos = priorizarPorPalabras(texto, candidatos);
+
+        if (candidatos.length === 0) return;
+
+        if (candidatos.length === 1) {
+            if (input.value !== candidatos[0]) input.value = candidatos[0];
+            return;
+        }
+
+        if (!requierePro()) {
+            input.value = candidatos[0];
+            mostrarMensaje("🔒 Selección múltiple es Pro. Se usó el primero.");
+            return;
+        }
+
+        mostrarModalElegirNumero(candidatos, texto);
+    }
+
+    function mostrarModalElegirNumero(candidatos, textoOriginal) {
+        const lista = document.getElementById('listaNumerosElegir');
+        lista.innerHTML = '';
+        candidatos.forEach(num => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-pagar-pro';
+            btn.style.marginTop = '0';
+            btn.style.fontSize = '1rem';
+            btn.textContent = num;
+            btn.onclick = () => {
+                document.getElementById('destino').value = num;
+                document.getElementById('destino').dataset.textoOriginal = textoOriginal;
+                cerrarModalElegirNumero();
+            };
+            lista.appendChild(btn);
+        });
+        document.getElementById('modalElegirNumero').classList.add('activo');
+    }
+
+    function cerrarModalElegirNumero() {
+        document.getElementById('modalElegirNumero').classList.remove('activo');
+    }
 
     // ============================================================
     // 💸 FLUJO DE TRANSFERENCIA
@@ -2634,6 +2731,10 @@ async function canjearCodigoPro(codigo) {
 
     document.getElementById('modalPro').addEventListener('click', function(e) {
         if (e.target.id === 'modalPro') cerrarModalPro();
+    });
+
+    document.getElementById('modalElegirNumero').addEventListener('click', function(e) {
+        if (e.target.id === 'modalElegirNumero') cerrarModalElegirNumero();
     });
     </script>
 
